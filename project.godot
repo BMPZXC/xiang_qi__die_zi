@@ -1,0 +1,46 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="象棋.叠子"
+config/version="0.61"
+run/main_scene="uid://c8rob1ulc5v68"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/icon="uid://v460fyiucrox"
+
+[autoload]
+
+"服务器"="*res://联机/全局/服务器.gd"
+"声音"="*res://主页/音乐/声音.tscn"
+
+[display]
+
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+mouse_cursor/custom_image="uid://d4ky8hnncn0n0"
+
+[editor]
+
+movie_writer/movie_file="C:/Users/Admin/Desktop/共享/a.avi"
+
+[gui]
+
+theme/custom="uid://cj40u7imma4so"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

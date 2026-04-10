@@ -1,0 +1,98 @@
+[gd_scene load_steps=3 format=3 uid="uid://dshmxbhfqi7wt"]
+
+[sub_resource type="GDScript" id="GDScript_3ffm0"]
+script/source = "extends Control
+
+#func _gui_input(event: InputEvent) -> void:
+	#if event is InputEventMouseButton and event.pressed:
+		#queue_free()
+func _on_focus_entered() -> void:
+	queue_free()
+"
+
+[sub_resource type="GDScript" id="GDScript_c7cd3"]
+script/source = "@tool
+extends MarginContainer
+var r:Rect2
+@export var color:Color
+@export var suaxing:bool:
+	set(_a):
+		queue_redraw()
+
+func _draw() -> void:
+	if not r:
+		r=Rect2(Vector2(0.0,0.0),size)
+	draw_rect(r,color,false,2)
+	pass
+"
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_3ffm0")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.835294)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -226.0
+offset_top = -290.5
+offset_right = 226.0
+offset_bottom = 290.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+script = SubResource("GDScript_c7cd3")
+color = Color(0.136622, 0.341773, 0.628985, 1)
+
+[node name="Control" type="Control" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -30.5
+offset_bottom = -12.5
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+text = "点击空白处 [ 关闭 ]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label" type="Label" parent="MarginContainer/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "作者:不明瓶中星尘
+QQ:2298803971
+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[connection signal="focus_entered" from="." to="." method="_on_focus_entered"]

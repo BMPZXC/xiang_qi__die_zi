@@ -1,0 +1,893 @@
+[gd_scene load_steps=32 format=3 uid="uid://dfdi66ijk333i"]
+
+[ext_resource type="PackedScene" uid="uid://bm0cs288q33w2" path="res://联机/全局/服务器状态.tscn" id="1_2niqk"]
+[ext_resource type="PackedScene" uid="uid://cx8h5g6w5hiqr" path="res://棋盘/棋盘.tscn" id="2_ffvj5"]
+[ext_resource type="FontFile" uid="uid://bdj5j4phtm4ac" path="res://其他/ShanHaiJiangNanLi45W-2.ttf" id="3_jd8uo"]
+[ext_resource type="Texture2D" uid="uid://bb6gi8yg47wwd" path="res://棋盘/美术/退出.png" id="4_2wryp"]
+[ext_resource type="PackedScene" uid="uid://d27c8i83ni1bq" path="res://联机/弹窗.tscn" id="4_ffvj5"]
+[ext_resource type="Texture2D" uid="uid://bsnjdj6t6qj5g" path="res://棋盘/美术/设置.png" id="5_dbete"]
+
+[sub_resource type="GDScript" id="GDScript_jd8uo"]
+script/source = "@tool
+extends Control
+@onready var 棋盘: Qipan = $棋盘
+
+func _ready() -> void:
+	cusi()
+	if  Engine.is_editor_hint():return
+	#$\"/root/声音\".按钮音效($\"右/Button\")
+	#$\"/root/声音\".按钮音效($\"左/Button\")
+	$\"/root/声音\".切换背景音乐($\"/root/声音\".a.b)
+
+var jilu:JiluCucun
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func cusi():
+	if jilu:jilu.终止()
+	Kaiju.duqu(棋盘,\"开局\")
+	if  Engine.is_editor_hint():return
+	jilu=JiluCucun.new(棋盘)
+
+
+#@onready var control_2: Control = $左/Control2
+@onready var confirmation_dialog: ConfirmationDialog = $ConfirmationDialog
+
+func _on_button_pressed() -> void:
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer \\
+		and  multiplayer.multiplayer_peer!=null:
+			rpc(\"aa\")
+	else :
+		_on_confirmation_dialog_综合(1)
+	
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func aa():
+	confirmation_dialog.cusi()
+
+func _on_tree_exited() -> void:
+	pass
+	##????
+	#
+	#if $\"/root/声音\":
+		#$\"/root/声音\".切换背景音乐($\"/root/声音\".a.a)
+
+
+
+
+func _on_confirmation_dialog_综合(a: int) -> void:
+	match a:
+		-2:
+			%消息.fa1(\"系统:[重开],超时未选择!\")
+		-1:
+			%消息.fa1(\"系统:[重开],玩家已拒绝!\")
+		1:
+			cusi()
+			rpc(\"cusi\")
+"
+
+[sub_resource type="GDScript" id="GDScript_a4rr2"]
+script/source = "extends Node
+@onready var qipan: Qipan = $\"../../棋盘\"
+
+var yizixing=false
+func _ready() -> void:
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer \\
+		and  multiplayer.multiplayer_peer!=null:
+		print(multiplayer.multiplayer_peer)
+		qipan.danji=false
+		qipan.fasong_duisou.connect(tongbu)
+func tongbu(a) -> void:
+	rpc(\"tongbu_1\",a)
+	
+@onready var control: Control = $\"../..\"
+
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func tongbu_1(a):
+	var b=a[1]
+	var c:Qizi= qipan.weizi_qizi.get(b[0])
+	if a[0]==\"一起\":
+		c.yidong(b[1])
+	else :
+		c.fenli(b[1],a[0])
+		
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8k5gu"]
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+corner_radius_bottom_right = 12
+
+[sub_resource type="GDScript" id="GDScript_2niqk"]
+script/source = "extends TextureButton
+
+
+func _pressed() -> void:
+	get_tree().root.get_child(-1).queue_free()
+"
+
+[sub_resource type="GDScript" id="GDScript_up1fv"]
+script/source = "extends TextureButton
+
+func _pressed() -> void:
+	var a:CanvasItem=load(\"res://主页/设置.tscn\").instantiate()
+	a.z_index=30
+	get_tree().root.add_child(a)
+"
+
+[sub_resource type="GDScript" id="GDScript_5idtc"]
+script/source = "extends VBoxContainer
+@onready var sub: Control = $\"..\"
+
+
+var s:float
+var 打开:bool=false
+var zvxc:float=77
+@onready var button_3: Button = $Button3
+
+func _ready() -> void:
+	s=sub.size.y
+	for i:Button in get_children():
+		i.pressed.connect(切换)
+	button_3.text=\"菜单\"
+	sub.position=Vector2(sub.position.x,-zvxc)
+	sub.size=Vector2(sub.size.x,zvxc)
+	set_process(false)
+
+var 保护:bool=false
+func 切换():
+	if 保护:return
+	保护=true
+	时间=0
+	if 打开:
+		button_3.text=\"菜单\"
+	else :
+		button_3.text=\"关闭\"
+	set_process(true)
+
+var 时间:float=0
+func _process(delta: float) -> void:
+	时间+=delta/0.4
+	if 时间>=1.0:时间=1.0
+
+	var a=(s-zvxc)*时间
+	if 打开 :a=-a+s
+	else:a+=zvxc
+	
+	a=floor(a)
+	sub.position=Vector2(sub.position.x,-a)
+	sub.size=Vector2(sub.size.x,a)
+	
+	if 时间>=1.0:
+		保护=false
+		打开=!打开
+		set_process(false)
+	
+
+
+func _on_棋盘_选中(_a: Qizi) -> void:
+	if 打开:
+		切换()
+"
+
+[sub_resource type="GDScript" id="GDScript_77i28"]
+script/source = "extends Button
+
+func _pressed() -> void:
+	var a:Qipan=%棋盘
+	a.提示约束=!a.提示约束
+	text=\"禁用提示\" if a.提示约束 else \"开启提示\"
+"
+
+[sub_resource type="GDScript" id="GDScript_dbete"]
+script/source = "extends Button
+func _pressed() -> void:
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer \\
+		and  multiplayer.multiplayer_peer!=null:
+			if %棋盘.is_huihe(true):
+				rpc(\"请求\")
+	else :
+		请求_2()
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func 请求():
+	$ConfirmationDialog2.cusi()
+
+func _on_confirmation_dialog_2_综合(a: int) -> void:
+	match a:
+		-2:
+			%消息.fa1(\"系统:[悔棋],超时未选择!\")
+		-1:
+			%消息.fa1(\"系统:[悔棋],玩家已拒绝!\")
+		1:
+			rpc(\"请求_2\")
+
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func 请求_2():
+	%棋盘.悔棋()
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5idtc"]
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+corner_radius_bottom_left = 12
+
+[sub_resource type="Theme" id="Theme_up1fv"]
+default_font_size = 20
+
+[sub_resource type="GDScript" id="GDScript_avmt2"]
+script/source = "extends Timer
+
+var a:int=0
+@onready var label_2: Label = $\"../Label2\"
+@onready var label: Label = $\"../Label\"
+var 联机=false
+func _ready() -> void:
+	if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer \\
+			and  multiplayer.multiplayer_peer!=null:
+				联机=true
+				get_tree().get_multiplayer().peer_disconnected.connect(对方掉线)
+func _on_timeout() -> void:
+	a+=1
+	label_2.text = Time.get_time_string_from_unix_time(a).substr(3, 5)
+	if 联机:rpc(\"si\",Time.get_ticks_msec())
+		
+	
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func si(a1:int):
+	rpc(\"si_2\",a1)
+	
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func si_2(a1:int):
+	label.text=str(Time.get_ticks_msec()-a1)+\"ms\"
+
+
+func 对方掉线(_b):
+	%消息.fa1(\"系统:对方断开连接....\")
+	label.text=str(9999)+\"s\"
+	联机=false
+"
+
+[sub_resource type="GDScript" id="GDScript_2wryp"]
+script/source = "extends Control
+
+
+@onready var animation_player: AnimationPlayer = $左侧/AnimationPlayer
+
+func _on_focus_entered() -> void:
+	animation_player.play(\"淡出\")
+
+
+func _on_button_4_pressed() -> void:
+	animation_player.play(\"弹出\")
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2wryp"]
+bg_color = Color(0.854902, 0.937255, 1, 1)
+border_color = Color(0.105872, 0.470422, 0.730814, 1)
+
+[sub_resource type="GDScript" id="GDScript_8k5gu"]
+script/source = "extends Control
+
+
+@onready var scroll_container: ScrollContainer = $MarginContainer/ScrollContainer
+@onready var v_box_container: VBoxContainer = $MarginContainer/ScrollContainer/VBoxContainer
+
+@onready var label: Label = $MarginContainer/ScrollContainer/VBoxContainer/Label
+@onready var label_2: Label = $MarginContainer/ScrollContainer/VBoxContainer/Label2
+@onready var line_edit: LineEdit = $LineEdit
+
+func _on_line_edit_text_submitted(_new_text: String) -> void:
+	fa1()
+func _on_button_pressed() -> void:
+	fa1()
+func fa1(text:String=\"\"):
+	var a
+	if text:a=text
+	else :a=line_edit.text
+	
+	fa(0,a)
+	rpc(\"fa\",1,a)
+@rpc(\"any_peer\", \"call_remote\", \"reliable\", 1)
+func  fa(l,t):
+	if not t:return
+	var a:Label
+	if not l:
+		a=label
+	else :
+		a=label_2
+	a=a.duplicate()
+	a.text=t
+	v_box_container.add_child(a)
+	line_edit.text=\"\"
+	aa()
+	
+	var b:Label=label_7.duplicate()
+	b.text=t
+	v_box_container_7.add_child(b)
+	var b1=get_tree().create_tween()
+	b1.tween_property(b,\"modulate\",Color(1,1,1,0),3)
+	if v_box_container_7.get_child_count()>5:v_box_container_7.get_child(1).queue_free()
+	b.visible=true
+	b1.finished.connect(func ():b.queue_free())
+@export var label_7:Label
+@export var v_box_container_7: VBoxContainer
+func aa():
+	await scroll_container.get_v_scroll_bar().changed  # 等一次布局更新，确保 max_value 已刷新
+	var vsb := scroll_container.get_v_scroll_bar()
+	vsb.value = vsb.max_value
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dbete"]
+bg_color = Color(0.509804, 0.764706, 0.960784, 1)
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Theme" id="Theme_jd8uo"]
+default_font = ExtResource("3_jd8uo")
+default_font_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_up1fv"]
+content_margin_left = 10.0
+content_margin_right = 100.0
+bg_color = Color(0.509804, 0.764706, 0.960784, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_color = Color(0.0862745, 0.466667, 0.756863, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ffvj5"]
+content_margin_left = 10.0
+content_margin_right = 50.0
+bg_color = Color(0.509804, 0.764706, 0.960784, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+
+[sub_resource type="Shader" id="Shader_2wryp"]
+code = "shader_type canvas_item;
+void fragment() {
+    COLOR.a *=1.0- UV.x;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dbete"]
+shader = SubResource("Shader_2wryp")
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_dbete"]
+color = Color(0.101961, 0.207843, 0.486275, 1)
+thickness = 10
+vertical = true
+
+[sub_resource type="Animation" id="Animation_8k5gu"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("..:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath(".:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-309, -0.2, 0, 0.1, 130.5),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="Animation" id="Animation_ffvj5"]
+resource_name = "弹出"
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(-309, -0.2, 0, 0.1, 130.5, 0, -0.466667, 1.5, 0.2, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("..:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+
+[sub_resource type="Animation" id="Animation_2wryp"]
+resource_name = "淡出"
+length = 0.4
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0.466667, 1.5, 0.233333, -1.5, -290, -0.0333333, 49.5, 0.2, -7.5),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1.03527),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("..:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_dbete"]
+_data = {
+&"RESET": SubResource("Animation_8k5gu"),
+&"弹出": SubResource("Animation_ffvj5"),
+&"淡出": SubResource("Animation_2wryp")
+}
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_jd8uo")
+metadata/_edit_horizontal_guides_ = [51.0]
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="联机" type="Node" parent="Control"]
+script = SubResource("GDScript_a4rr2")
+
+[node name="Node2" parent="Control/联机" instance=ExtResource("1_2niqk")]
+fuwuqi_zuangtai = 2
+"退出状态" = 1
+
+[node name="ColorRect" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="棋盘" parent="." node_paths=PackedStringArray("取消选中") instance=ExtResource("2_ffvj5")]
+unique_name_in_owner = true
+layout_mode = 1
+"取消选中" = NodePath("..")
+
+[node name="ConfirmationDialog" parent="." instance=ExtResource("4_ffvj5")]
+visible = false
+"文本" = "是否重开?"
+"限时" = 5.0
+
+[node name="退出" type="Panel" parent="."]
+layout_mode = 0
+offset_right = 141.0
+offset_bottom = 51.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_8k5gu")
+
+[node name="MarginContainer" type="MarginContainer" parent="退出"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
+
+[node name="HBoxContainer" type="HBoxContainer" parent="退出/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 2
+
+[node name="退出" type="TextureButton" parent="退出/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+texture_normal = ExtResource("4_2wryp")
+ignore_texture_size = true
+stretch_mode = 5
+flip_h = true
+script = SubResource("GDScript_2niqk")
+
+[node name="TextureButton" type="TextureButton" parent="退出/MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+texture_normal = ExtResource("5_dbete")
+ignore_texture_size = true
+stretch_mode = 5
+script = SubResource("GDScript_up1fv")
+
+[node name="菜单" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -16.0
+offset_top = -13.0
+offset_right = -16.0
+offset_bottom = -13.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="Control" type="Control" parent="菜单"]
+clip_children = 2
+clip_contents = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -130.0
+offset_top = -346.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="菜单/Control"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -45.0
+offset_top = -267.0
+offset_right = 46.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 2
+script = SubResource("GDScript_5idtc")
+
+[node name="Button5" type="Button" parent="菜单/Control/VBoxContainer2"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "禁用提示"
+script = SubResource("GDScript_77i28")
+
+[node name="Label" type="Label" parent="菜单/Control/VBoxContainer2/Button5"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -31.5
+offset_top = -17.0
+offset_right = 32.5
+offset_bottom = -3.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_font_sizes/font_size = 12
+text = "提示存在bug"
+
+[node name="Button" type="Button" parent="菜单/Control/VBoxContainer2"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "重开"
+
+[node name="Button2" type="Button" parent="菜单/Control/VBoxContainer2"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "悔棋"
+script = SubResource("GDScript_dbete")
+
+[node name="ConfirmationDialog2" parent="菜单/Control/VBoxContainer2/Button2" instance=ExtResource("4_ffvj5")]
+visible = false
+"文本" = "悔棋"
+"限时" = 5.0
+
+[node name="Button4" type="Button" parent="菜单/Control/VBoxContainer2"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "聊天"
+
+[node name="Button3" type="Button" parent="菜单/Control/VBoxContainer2"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+text = "关闭"
+
+[node name="右上" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -151.0
+offset_bottom = 51.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_5idtc")
+
+[node name="Control3" type="HBoxContainer" parent="右上"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_up1fv")
+theme_override_constants/separation = 20
+
+[node name="Control" type="Control" parent="右上/Control3"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="右上/Control3"]
+layout_mode = 2
+text = "0:45"
+
+[node name="Label" type="Label" parent="右上/Control3"]
+layout_mode = 2
+text = "0ms"
+horizontal_alignment = 2
+
+[node name="Timer" type="Timer" parent="右上/Control3"]
+autostart = true
+ignore_time_scale = true
+script = SubResource("GDScript_avmt2")
+
+[node name="左下信息" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -100.0
+offset_right = 207.0
+grow_vertical = 0
+
+[node name="Panel" type="Panel" parent="左下信息"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="左下信息"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="左下信息/MarginContainer"]
+layout_mode = 2
+alignment = 2
+
+[node name="Label" type="Label" parent="左下信息/MarginContainer/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_jd8uo")
+theme_override_font_sizes/font_size = 20
+text = "xxxxxxxx你好"
+
+[node name="聊天" type="Control" parent="."]
+visible = false
+z_index = 30
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_2wryp")
+
+[node name="左侧" type="Panel" parent="聊天"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = -309.0
+offset_right = -15.0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_2wryp")
+
+[node name="消息" type="VBoxContainer" parent="聊天/左侧" node_paths=PackedStringArray("label_7", "v_box_container_7")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+script = SubResource("GDScript_8k5gu")
+label_7 = NodePath("../../../左下信息/MarginContainer/VBoxContainer/Label")
+v_box_container_7 = NodePath("../../../左下信息/MarginContainer/VBoxContainer")
+
+[node name="PanelContainer" type="PanelContainer" parent="聊天/左侧/消息"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_dbete")
+
+[node name="Label" type="Label" parent="聊天/左侧/消息/PanelContainer"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+text = "聊天"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="聊天/左侧/消息"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="ScrollContainer" type="ScrollContainer" parent="聊天/左侧/消息/MarginContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="聊天/左侧/消息/MarginContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = SubResource("Theme_jd8uo")
+theme_override_constants/separation = 20
+alignment = 2
+
+[node name="Label" type="Label" parent="聊天/左侧/消息/MarginContainer/ScrollContainer/VBoxContainer"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+text = "我"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 1
+
+[node name="Label2" type="Label" parent="聊天/左侧/消息/MarginContainer/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678431, 0.580392, 0.286275, 1)
+text = "对面"
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+ellipsis_char = "."
+
+[node name="LineEdit" type="LineEdit" parent="聊天/左侧/消息"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_jd8uo")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/focus = SubResource("StyleBoxFlat_up1fv")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ffvj5")
+placeholder_text = "输入"
+
+[node name="Button" type="Button" parent="聊天/左侧/消息/LineEdit"]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -44.9999
+offset_top = -20.0
+offset_right = -4.99988
+offset_bottom = 20.0
+grow_horizontal = 0
+grow_vertical = 2
+flat = true
+
+[node name="Polygon2D" type="Polygon2D" parent="聊天/左侧/消息/LineEdit/Button"]
+position = Vector2(-221, -3.198)
+antialiased = true
+polygon = PackedVector2Array(233, 23, 233, 7.138, 234, 6.198, 258.468, 22.5836, 258.362, 23)
+uv = PackedVector2Array(236, 23, 236, 7.13758, 237.531, 6.19793, 258.468, 22.5836, 258.362, 23)
+polygons = [PackedInt32Array(2, 1, 0, 4, 3)]
+
+[node name="Polygon2D2" type="Polygon2D" parent="聊天/左侧/消息/LineEdit/Button"]
+position = Vector2(-221, 44.802)
+scale = Vector2(1, -1)
+antialiased = true
+polygon = PackedVector2Array(233, 23, 233, 7.138, 234, 6.198, 258.468, 22.5836, 258.362, 23)
+uv = PackedVector2Array(236, 23, 236, 7.13758, 237.531, 6.19793, 258.468, 22.5836, 258.362, 23)
+polygons = [PackedInt32Array(2, 1, 0, 4, 3)]
+
+[node name="ColorRect" type="ColorRect" parent="聊天/左侧"]
+material = SubResource("ShaderMaterial_dbete")
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 178.0
+grow_horizontal = 0
+grow_vertical = 2
+color = Color(0.1029, 0.212578, 0.49, 0.85098)
+
+[node name="Panel" type="Panel" parent="聊天/左侧"]
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxLine_dbete")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="聊天/左侧"]
+libraries = {
+&"": SubResource("AnimationLibrary_dbete")
+}
+
+[connection signal="tree_exited" from="." to="." method="_on_tree_exited"]
+[connection signal="选中" from="棋盘" to="菜单/Control/VBoxContainer2" method="_on_棋盘_选中"]
+[connection signal="综合" from="ConfirmationDialog" to="." method="_on_confirmation_dialog_综合"]
+[connection signal="pressed" from="菜单/Control/VBoxContainer2/Button" to="." method="_on_button_pressed"]
+[connection signal="综合" from="菜单/Control/VBoxContainer2/Button2/ConfirmationDialog2" to="菜单/Control/VBoxContainer2/Button2" method="_on_confirmation_dialog_2_综合"]
+[connection signal="pressed" from="菜单/Control/VBoxContainer2/Button4" to="聊天" method="_on_button_4_pressed"]
+[connection signal="timeout" from="右上/Control3/Timer" to="右上/Control3/Timer" method="_on_timeout"]
+[connection signal="focus_entered" from="聊天" to="聊天" method="_on_focus_entered"]
+[connection signal="text_submitted" from="聊天/左侧/消息/LineEdit" to="聊天/左侧/消息" method="_on_line_edit_text_submitted"]
+[connection signal="pressed" from="聊天/左侧/消息/LineEdit/Button" to="聊天/左侧/消息" method="_on_button_pressed"]

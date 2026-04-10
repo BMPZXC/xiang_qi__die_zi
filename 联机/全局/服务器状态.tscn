@@ -1,0 +1,37 @@
+[gd_scene load_steps=2 format=3 uid="uid://bm0cs288q33w2"]
+
+[sub_resource type="GDScript" id="GDScript_t3i1u"]
+script/source = "extends Node
+#class_name FuwuqiZuangtai
+
+@onready var fuwuqi:Fuwuqi=$\"/root/服务器\"
+@export var fuwuqi_zuangtai:A=A.下线
+enum A{
+	下线,
+	寻找对手,
+	游戏中,
+	无
+}
+func _ready() -> void:
+	aa(fuwuqi_zuangtai)
+			
+@export var 退出状态:A=A.无
+func _on_tree_exited() -> void:
+	aa(退出状态)
+func  aa(b):
+	if b==A.无:return
+	var a=fuwuqi.play_self
+	match b:
+		A.下线:
+			a.zuang_tai=TongXingYueDing.下线
+		A.寻找对手:
+			a.zuang_tai=TongXingYueDing.寻找对手
+		A.游戏中:
+			a.zuang_tai=TongXingYueDing.游戏中
+"
+
+[node name="Node" type="Node"]
+script = SubResource("GDScript_t3i1u")
+fuwuqi_zuangtai = 1
+
+[connection signal="tree_exited" from="." to="." method="_on_tree_exited"]

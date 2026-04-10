@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3 uid="uid://bwamoonqriqld"]
+
+[sub_resource type="GDScript" id="GDScript_mb6jc"]
+script/source = "extends TextureButton
+
+@export var hebing:Color
+@export var co=Color(0.2, 0.2, 0.2,0.5)
+var danqian:Color
+var you_qizi:bool
+
+#####
+var qipan:Qipan
+var weizi:Vector2i
+#var qizi:TextureButton
+func _ready() -> void:
+
+	if qipan:
+		size=Vector2(qipan.cangdu,qipan.cangdu)
+	else :
+		size=Vector2(20,20)
+	position=qipan.positions.get(weizi)
+	position=position-size/2
+	you_qizi=true if qipan.weizi_qizi.get(weizi) else false
+	if you_qizi:
+		danqian=hebing
+	else :
+		danqian=co
+
+func _draw() -> void:
+	if you_qizi:
+		var radius=size.x/2*0.8
+		draw_circle(size/2, radius*1.1, danqian,false,radius*0.2,true)
+		z_index=-15
+		return
+	else :
+		draw_circle(size/2, size.x*0.2,danqian,true,-1,true)
+var h:Callable
+func _pressed() -> void:
+	h.call()
+	#qipan.fangzi(weizi,qizi.leixing,qizi.difang)
+
+
+	
+	
+	
+"
+
+[node name="TextureButton" type="TextureButton"]
+offset_right = 40.0
+offset_bottom = 40.0
+script = SubResource("GDScript_mb6jc")
+hebing = Color(0.552941, 0.8, 0.564706, 0.858824)
+co = Color(0.980392, 0.501961, 0.105882, 0.862745)

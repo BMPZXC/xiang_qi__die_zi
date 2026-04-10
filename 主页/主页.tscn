@@ -1,0 +1,218 @@
+[gd_scene load_steps=9 format=3 uid="uid://c8rob1ulc5v68"]
+
+[ext_resource type="PackedScene" uid="uid://bm0cs288q33w2" path="res://联机/全局/服务器状态.tscn" id="1_icqlr"]
+
+[sub_resource type="GDScript" id="GDScript_hl7q2"]
+script/source = "extends Control
+func _ready() -> void:
+	$\"/root/声音\".按钮音效(self)
+"
+
+[sub_resource type="GDScript" id="GDScript_rl8um"]
+script/source = "extends Button
+var a=preload(\"res://主页/关于.tscn\")
+@onready var control: Control = $\"..\"
+
+func _pressed() -> void:
+	control.add_child(a.instantiate())
+"
+
+[sub_resource type="GDScript" id="GDScript_e6jhj"]
+script/source = "extends Button
+var a=preload(\"res://棋盘/历史/历史.tscn\")
+@onready var control: Control = $\"../..\"
+func _pressed() -> void:
+	control.add_child(a.instantiate())
+"
+
+[sub_resource type="GDScript" id="GDScript_rwrp7"]
+script/source = "extends Button
+func  _pressed() -> void:
+	get_tree().change_scene_to_file(\"res://联机/联机界面.tscn\")
+	#var a=load(\"res://联机/联机界面.tscn\")
+	#get_tree().root.add_child(a.instantiate())
+"
+
+[sub_resource type="GDScript" id="GDScript_7dc32"]
+script/source = "extends Button
+var a=preload(\"res://主页/设置.tscn\")
+@onready var control: Control = $\"../..\"
+var b
+func _ready() -> void:
+	b= a.instantiate()
+	b.set(\"visible\",false)
+	control.add_child.call_deferred(b)
+func _pressed() -> void:
+	b.set(\"visible\",true)
+"
+
+[sub_resource type="GDScript" id="GDScript_os52t"]
+script/source = "extends LineEdit
+
+@onready var fuwuqi:Fuwuqi=$\"/root/服务器\"
+func _ready() -> void:
+	var config = ConfigFile.new()
+	if config.load(\"user://scores.cfg\")==OK:
+		text=config.get_value(\"play\",\"name\",text)
+
+func _on_text_change_rejected(_rejected_substring: String) -> void:
+	text=text
+	
+	set_caret_column(max_length)
+
+
+func _on_focus_exited() -> void:
+	var config = ConfigFile.new()
+	config.set_value(\"play\",\"name\",text)
+	config.save(\"user://scores.cfg\")
+	fuwuqi.play_self.name_play=text
+
+
+func _on_text_changed(new_text: String) -> void:
+	fuwuqi.play_self.name_play=new_text
+"
+
+[sub_resource type="GDScript" id="GDScript_icqlr"]
+script/source = "extends Button
+func _pressed() -> void:
+	get_tree().change_scene_to_file(\"res://棋盘/残局/残局.tscn\")
+"
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_hl7q2")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Label2" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 33.0
+offset_top = -55.0
+offset_right = 73.0
+offset_bottom = -19.0
+grow_vertical = 0
+text = "0.5"
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -100.0
+offset_top = -69.0
+offset_right = -28.0
+offset_bottom = -25.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "关于"
+flat = true
+script = SubResource("GDScript_rl8um")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -67.5
+offset_top = 22.13
+offset_right = 67.5
+offset_bottom = 58.13
+grow_horizontal = 2
+text = "象棋.叠子"
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -426.5
+offset_top = -244.0
+offset_right = 426.5
+offset_bottom = 244.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Button" type="Button" parent="Control"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 183.0
+offset_right = 291.0
+offset_bottom = 392.0
+text = "单人
+>x<"
+
+[node name="Button2" type="Button" parent="Control"]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 73.0
+offset_right = 805.0
+offset_bottom = 165.0
+text = "历史"
+script = SubResource("GDScript_e6jhj")
+
+[node name="Button3" type="Button" parent="Control"]
+layout_mode = 0
+offset_left = 315.0
+offset_top = 183.0
+offset_right = 530.0
+offset_bottom = 392.0
+text = "双人"
+script = SubResource("GDScript_rwrp7")
+
+[node name="Button4" type="Button" parent="Control"]
+layout_mode = 0
+offset_left = 585.0
+offset_top = 300.0
+offset_right = 805.0
+offset_bottom = 392.0
+text = "设置"
+script = SubResource("GDScript_7dc32")
+
+[node name="LineEdit" type="LineEdit" parent="Control"]
+layout_mode = 1
+offset_left = 64.0
+offset_top = 73.0
+offset_right = 527.0
+offset_bottom = 165.0
+placeholder_text = "昵称"
+alignment = 1
+script = SubResource("GDScript_os52t")
+
+[node name="Button5" type="Button" parent="Control"]
+layout_mode = 0
+offset_left = 582.0
+offset_top = 188.0
+offset_right = 802.0
+offset_bottom = 275.0
+text = "残局
+>x<"
+script = SubResource("GDScript_icqlr")
+
+[node name="Node" parent="." instance=ExtResource("1_icqlr")]
+fuwuqi_zuangtai = 0
+"退出状态" = 0
+
+[connection signal="focus_exited" from="Control/LineEdit" to="Control/LineEdit" method="_on_focus_exited"]
+[connection signal="text_change_rejected" from="Control/LineEdit" to="Control/LineEdit" method="_on_text_change_rejected"]
+[connection signal="text_changed" from="Control/LineEdit" to="Control/LineEdit" method="_on_text_changed"]

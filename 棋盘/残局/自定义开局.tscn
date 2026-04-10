@@ -1,0 +1,558 @@
+[gd_scene load_steps=19 format=3 uid="uid://c12tayudilslr"]
+
+[ext_resource type="PackedScene" uid="uid://cx8h5g6w5hiqr" path="res://棋盘/棋盘.tscn" id="1_86xib"]
+[ext_resource type="Script" uid="uid://b8tmtofp7ltba" path="res://棋盘/残局/button.gd" id="2_igg81"]
+
+[sub_resource type="GDScript" id="GDScript_igg81"]
+script/source = "extends Control
+@onready var 棋盘: Qipan = $棋盘
+func _ready() -> void:
+	
+	print(OS.get_cache_dir())
+	棋盘.kongzi=1
+	$\"/root/声音\".按钮音效($Button2)
+	$\"/root/声音\".按钮音效($Button3)
+	_on_button_pressed()
+
+
+
+func _on_button_pressed() -> void:
+	Kaiju.duqu(棋盘,\"空\")
+"
+
+[sub_resource type="GDScript" id="GDScript_86xib"]
+script/source = "@tool
+extends Control
+@export var 棋盘: Qipan 
+
+var qizi=preload(\"res://棋盘/残局/棋子模型.tscn\")
+
+func _draw() -> void:
+	if not 棋盘:return
+	var a=棋盘.cangdu*1.5
+	for i in range(3):
+		draw_line(Vector2(i*a,0),Vector2(i*a,a*2),Color.BLACK)
+	for i in range(3):
+		draw_line(Vector2(0,i*a),Vector2(a*2,i*a),Color.BLACK)
+
+func _on_control_ready() -> void:
+	棋盘.选中.connect(func (_a):xuanzong_取消())
+	if not 棋盘:return
+	var b=Vector2(0,0)
+	var h=棋盘.cangdu*1.5
+	for i in 棋盘.dingyi.keys():
+		if i==\"将\":return
+		var a=qizi.instantiate()
+		a.leixing=i[0]
+		a.position=b-Vector2(h,h)*0.5
+		b.x+=h
+		a.size=Vector2(h,h)
+		#a.xuanzong.connect(xuanzong)
+		a.选中_.connect(xuanzong)
+		a.qipan=棋盘
+		add_child(a)
+		ui.append(a)
+		if b.x>=h*2:
+			b.x=0
+			b.y+=h
+var difang=false
+var xuanzong_qizi:TextureButton
+func xuanzong_取消(a=null):
+	if xuanzong_qizi and a!=xuanzong_qizi:
+		xuanzong_qizi.选中=false
+		xuanzong_qizi.queue_redraw()
+	xuanzong_qizi=a
+var fz=preload(\"res://棋盘/残局/放置.tscn\")
+func xuanzong(a:TextureButton):
+	if not a:return
+	xuanzong_取消(a)
+	棋盘.qing_cu()
+	var b= Qipan.区域_棋子类型(a.leixing)
+	var f=1
+	if a.difang:
+		b.position=Qipan.fangzuan(b.position)
+		b.size=b.size*-1
+		f=-1
+	for x in range(b.position.x,b.position.x+b.size.x,f):
+		for y in range(b.position.y,b.position.y+b.size.y,f):
+			var f1=fz.instantiate()
+			f1.weizi=Vector2i(x,y)
+			f1.qipan=棋盘
+			#f1.qizi=xuanzong_qizi
+			f1.h=func ():
+				var q= 棋盘.fangzi(Vector2i(x,y),a.leixing,a.difang)
+				棋盘.qing_cu()
+				xuanzong_取消()
+				棋盘.leixing(q)
+				
+			棋盘.ui.add_child(f1)
+
+var ui:Array=[]
+@onready var animation_player: AnimationPlayer = $\"../Button2/AnimationPlayer\"
+func _on_button_2_pressed() -> void:
+	if difang:
+		animation_player.play(\"a\")
+	else :
+		animation_player.play(\"b\")
+	difang=!difang
+	for i in ui:
+		i.difang=difang
+		i.queue_redraw()
+	xuanzong(xuanzong_qizi)
+	
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ou366"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.121569, 0.227451, 0.505882, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_i7tly"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_s307r"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_nnaw2"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ob3cf"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_170vj"]
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8ramy"]
+bg_color = Color(1, 0.490196, 0.137255, 1)
+
+[sub_resource type="Animation" id="Animation_i7tly"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(2, -2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label2:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(8, 2)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label2:z_index")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.001),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Label:z_index")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.001),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [1, 1]
+}
+
+[sub_resource type="Animation" id="Animation_ou366"]
+resource_name = "a"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.206985, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(8, 2), Vector2(49, 11), Vector2(2, -2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label2:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.206985, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -2), Vector2(-18, -6), Vector2(8, 2)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label2:z_index")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Label:z_index")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.206985),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+
+[sub_resource type="Animation" id="Animation_s307r"]
+resource_name = "a_2"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.20466, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(2, -2), Vector2(-17, -5), Vector2(8, 2)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label2:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.20466, 0.3),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(8, 2), Vector2(50, 12), Vector2(2, -2)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label2:z_index")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.209311),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Label:z_index")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_nnaw2"]
+_data = {
+&"RESET": SubResource("Animation_i7tly"),
+&"a": SubResource("Animation_ou366"),
+&"b": SubResource("Animation_s307r")
+}
+
+[sub_resource type="GDScript" id="GDScript_ou366"]
+script/source = "extends Button
+func _pressed() -> void:
+	get_tree().change_scene_to_file(\"res://主页/主页.tscn\")
+"
+
+[sub_resource type="GDScript" id="GDScript_8ramy"]
+script/source = "extends Button
+@onready var 棋盘: Qipan = $\"../../棋盘\"
+
+@onready var line_edit: LineEdit = $LineEdit
+@onready var button: Button = $Button
+func _ready() -> void:
+	$\"/root/声音\".按钮音效(self)
+	suaxing()
+func _pressed() -> void:
+	Kaiju.cucun(棋盘,line_edit.text)
+
+@onready var v_box_container: VBoxContainer = $\"../ScrollContainer/VBoxContainer\"
+@onready var button2: Button = $\"../ScrollContainer/VBoxContainer/Button\"
+func suaxing():
+	for i:String in Kaiju.get_sections():
+		if i.begins_with(\"jilu-\"):continue
+		var a: Button=button2.duplicate()
+		a.a.connect(sencen)
+		a.text=i
+		a.visible=true
+		v_box_container.add_child(a)
+func sencen(a):
+	#棋盘.cusi()
+	#await get_tree().create_timer(1).timeout
+	Kaiju.duqu(棋盘,a)
+	
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_igg81"]
+bg_color = Color(0.513726, 0.756863, 0.952941, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_igg81")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="棋盘" parent="." node_paths=PackedStringArray("取消选中") instance=ExtResource("1_86xib")]
+layout_mode = 1
+offset_left = -316.0
+offset_top = -279.0
+offset_right = 346.0
+offset_bottom = 280.0
+"取消选中" = NodePath("..")
+
+[node name="Control3" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -308.0
+offset_top = -153.5
+offset_bottom = 153.5
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Control" type="Control" parent="Control3" node_paths=PackedStringArray("棋盘")]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -85.5
+offset_top = -173.0
+offset_right = 85.5
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = SubResource("GDScript_86xib")
+"棋盘" = NodePath("../../棋盘")
+
+[node name="Button2" type="Button" parent="Control3"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -70.5
+offset_right = 70.5
+offset_bottom = 78.0
+grow_horizontal = 2
+theme_override_styles/focus = SubResource("StyleBoxFlat_ou366")
+theme_override_styles/disabled = SubResource("StyleBoxEmpty_i7tly")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_s307r")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_nnaw2")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_ob3cf")
+flat = true
+
+[node name="Label" type="Label" parent="Control3/Button2"]
+z_index = 1
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -68.5
+offset_top = -2.0
+offset_right = 59.5
+offset_bottom = 69.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 64
+theme_override_styles/normal = SubResource("StyleBoxFlat_170vj")
+text = "我方"
+
+[node name="Label2" type="Label" parent="Control3/Button2"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -62.5
+offset_top = 2.0
+offset_right = 65.5
+offset_bottom = 73.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 64
+theme_override_styles/normal = SubResource("StyleBoxFlat_8ramy")
+text = "敌方"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control3/Button2"]
+libraries = {
+&"": SubResource("AnimationLibrary_nnaw2")
+}
+
+[node name="Button2" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -135.0
+offset_bottom = 66.0
+grow_horizontal = 0
+text = "开始"
+
+[node name="Button3" type="Button" parent="."]
+layout_mode = 0
+offset_right = 134.0
+offset_bottom = 60.0
+text = "返回"
+script = SubResource("GDScript_ou366")
+
+[node name="Control2" type="Control" parent="."]
+layout_mode = 1
+anchor_top = 0.472
+anchor_bottom = 0.472
+offset_left = 21.0
+offset_top = -146.856
+offset_right = 300.0
+offset_bottom = 317.144
+grow_vertical = 0
+
+[node name="Button" type="Button" parent="Control2"]
+layout_mode = 0
+offset_top = -58.0
+offset_right = 72.0
+offset_bottom = -14.0
+text = "保存"
+script = SubResource("GDScript_8ramy")
+
+[node name="LineEdit" type="LineEdit" parent="Control2/Button"]
+layout_mode = 0
+offset_left = 81.0
+offset_right = 203.0
+offset_bottom = 44.0
+placeholder_text = "xxx"
+
+[node name="Button" type="Button" parent="Control2/Button"]
+layout_mode = 0
+offset_left = 212.0
+offset_right = 284.0
+offset_bottom = 44.0
+text = "删除"
+
+[node name="Panel" type="Panel" parent="Control2"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_igg81")
+
+[node name="LineEdit" type="LineEdit" parent="Control2"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -7.0
+offset_bottom = 50.0
+grow_horizontal = 2
+placeholder_text = "搜索"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Control2"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.129
+anchor_right = 0.975
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 0.143997
+offset_right = -0.0249939
+offset_bottom = -13.0
+grow_horizontal = 2
+grow_vertical = 0
+follow_focus = true
+draw_focus_border = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control2/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Button" type="Button" parent="Control2/ScrollContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 1
+text = "1"
+script = ExtResource("2_igg81")
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -239.0
+offset_top = -648.0
+offset_right = -169.0
+offset_bottom = -603.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "清空"
+
+[connection signal="focus_entered" from="." to="Control3/Control" method="xuanzong_取消"]
+[connection signal="ready" from="." to="Control3/Control" method="_on_control_ready"]
+[connection signal="pressed" from="Control3/Button2" to="Control3/Control" method="_on_button_2_pressed"]
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

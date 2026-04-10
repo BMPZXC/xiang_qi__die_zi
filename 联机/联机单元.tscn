@@ -1,0 +1,199 @@
+[gd_scene load_steps=7 format=3 uid="uid://o516i4w501mx"]
+
+[ext_resource type="FontFile" uid="uid://bdj5j4phtm4ac" path="res://其他/ShanHaiJiangNanLi45W-2.ttf" id="1_a3lig"]
+
+[sub_resource type="GDScript" id="GDScript_xpf45"]
+script/source = "extends Button
+var a:Play
+var c:Node
+@onready var yuesu=TongXingYueDing
+@onready var fuwuqi:Fuwuqi=$\"/root/服务器\"
+
+
+@onready var label_2: Label = $MarginContainer/HBoxContainer/VBoxContainer/Label2
+@onready var label_3: Label = $MarginContainer/HBoxContainer/VBoxContainer/Label3
+@onready var label: Label = $MarginContainer/HBoxContainer/Label
+
+func _ready() -> void:
+	$\"/root/声音\".按钮音效(self)
+	#if not a:return
+
+	label_2.text=a.name_play
+	label_3.text=\"%s:%s\" % [a.ip,a.port]
+	label.a=a.zuang_tai
+	a.suaxing.connect(suaxing)
+	a.jiesou.connect(jing_ru_you_xi)
+
+func suaxing(b):
+	if  b==yuesu.下线:
+		queue_free()
+		return
+	label.a=b
+	pass
+
+@onready var progress_bar: ProgressBar = $ProgressBar
+func _on_pressed() -> void:
+	if a.zuang_tai!=yuesu.寻找对手 :return
+	if progress_bar.value/progress_bar.max_value<=0.8:
+		a.fasong([yuesu.请求对决,0])
+		progress_bar.s_value()
+		
+
+func jing_ru_you_xi(h):
+	if h[0]!=yuesu.请求对决 or fuwuqi.play_self.zuang_tai!=yuesu.寻找对手 :return
+	var b:int=h[1]
+	match b:
+		0:
+			c.qingqiu(a)
+		-1:
+			progress_bar.speed_1=5
+		1:
+			#if 
+			if progress_bar.value==0.0:return
+			var port=7654
+			var peer = ENetMultiplayerPeer.new()
+			var e= peer.create_server(port, 2)
+			if e==OK:
+				multiplayer.multiplayer_peer = peer
+				a.fasong([yuesu.请求对决,2,port])
+				var qip=preload(\"res://棋盘/双人.tscn\").instantiate()
+				qip.name=\"联机棋盘\"
+				get_tree().root.add_child(qip)
+				a.fasong([yuesu.请求对决,2,port])
+			else :
+				print(\"创建连接失败\")
+		2:
+			if not multiplayer.multiplayer_peer is OfflineMultiplayerPeer \\
+				and multiplayer.multiplayer_peer!=null:
+					return
+			var peer = ENetMultiplayerPeer.new()
+			var e= peer.create_client(a.ip, int(h[2]))
+			if e==OK:
+				multiplayer.multiplayer_peer = peer
+				var qip=preload(\"res://棋盘/双人.tscn\").instantiate()
+				qip.name=\"联机棋盘\"
+				get_tree().root.add_child(qip)
+			else :
+				print(\"创建连接失败\")
+	pass
+
+
+func _on_progress_bar_wuxingying() -> void:
+	await  fuwuqi.play_self.sancu(a)
+	pass # Replace with function body.
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aw2o7"]
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a3lig"]
+bg_color = Color(0.992157, 0.909804, 0.67451, 1)
+
+[sub_resource type="GDScript" id="GDScript_pwgxj"]
+script/source = "extends ProgressBar
+var time=10
+var speed=1
+var speed_1=1
+signal wuxingying
+func _ready() -> void:
+	speed= max_value/time
+	set_process(false)
+	mouse_filter=Control.MOUSE_FILTER_IGNORE
+func _process(delta: float) -> void:
+	if value>0:
+		value-=speed*delta*speed_1
+	else :
+		set_process(false)
+		if speed_1==1:
+			wuxingying.emit()
+		else :
+			speed_1=1
+
+func s_value():
+	value=max_value
+	speed_1=1
+	set_process(true)
+	pass
+#func _input(_event: InputEvent) -> void:
+	#return
+"
+
+[sub_resource type="GDScript" id="GDScript_fkdk7"]
+script/source = "@tool
+extends Label
+@onready var yuesu=TongXingYueDing
+@export var a:String:
+	set(b):
+		match b:
+			yuesu.寻找对手:
+				text=\"寻找对手\"
+			yuesu.游戏中:
+				text=\"游戏中.......   \"
+			_:
+				text=\"未知....\"
+				
+func _ready() -> void:
+	if text.is_empty():a=\"\"
+"
+
+[node name="Button" type="Button"]
+custom_minimum_size = Vector2(0, 100)
+offset_right = 560.0
+offset_bottom = 100.0
+mouse_filter = 1
+script = SubResource("GDScript_xpf45")
+
+[node name="ProgressBar" type="ProgressBar" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_aw2o7")
+theme_override_styles/fill = SubResource("StyleBoxFlat_a3lig")
+show_percentage = false
+script = SubResource("GDScript_pwgxj")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+
+[node name="Label2" type="Label" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 46
+text = "你好"
+clip_text = true
+
+[node name="Label3" type="Label" parent="MarginContainer/HBoxContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_a3lig")
+theme_override_font_sizes/font_size = 16
+text = "111.173.170.56/41514"
+clip_text = true
+
+[node name="Label" type="Label" parent="MarginContainer/HBoxContainer"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+text = "未知...."
+horizontal_alignment = 2
+script = SubResource("GDScript_fkdk7")
+
+[connection signal="pressed" from="." to="." method="_on_pressed"]
+[connection signal="wuxingying" from="ProgressBar" to="." method="_on_progress_bar_wuxingying"]

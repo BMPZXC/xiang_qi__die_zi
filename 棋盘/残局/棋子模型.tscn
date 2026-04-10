@@ -1,0 +1,53 @@
+[gd_scene load_steps=2 format=3 uid="uid://1dm67ga8fo18"]
+
+[sub_resource type="GDScript" id="GDScript_4livj"]
+script/source = "extends TextureButton
+
+var qipan:Qipan
+var difang:bool
+var leixing:String
+
+var 选中:bool=false
+@export var qizi_yanse_1:Color
+@export var qizi_yanse_2:Color
+@export var qizi_yanse_suanzong:Color
+@export var qizi_zi:Color
+var ziti=preload(\"res://其他/AaLingQiJu-LuoZiWuHui-2.ttf\")
+func _draw() -> void:
+	var radius=size.x/2*0.8
+	if 选中:
+		draw_circle(size/2, radius*1.1,_color_zenying(qizi_yanse_suanzong),false,radius*0.2,true)
+	draw_circle(size/2, radius, _color_zenying(qizi_yanse_2),false,radius*0.2,true)
+	draw_circle(size/2, radius, _color_zenying(qizi_yanse_1),true,-1,true)
+	
+	var r=size.x*0.4
+	var line_size = ziti.get_char_size(leixing.unicode_at(0),16)
+	var s=16*r/line_size.x*1.5
+	var s3=ziti.get_string_size(leixing,HORIZONTAL_ALIGNMENT_CENTER,-1,s)/2
+	var s4=size/2+Vector2(-s3.x,s3.y/2)
+	draw_string(ziti,s4, leixing,HORIZONTAL_ALIGNMENT_CENTER, -1,s,_color_zenying(qizi_zi))
+func _color_zenying(b:Color):
+	if not qipan:
+		return b
+	var a:Color
+	if difang:
+		a=qipan.敌方.self_modulate
+	else :
+		a=qipan.我方.self_modulate
+	a=Color(a)
+	a.v+=b.v-0.5
+	a.s+=b.s-0.5
+	a.a=b.a
+	return a
+signal 选中_
+func _pressed() -> void:
+	选中=!选中
+	if 选中:选中_.emit(self)
+"
+
+[node name="棋子模型" type="TextureButton"]
+script = SubResource("GDScript_4livj")
+qizi_yanse_1 = Color(0.521569, 0.262745, 0.262745, 1)
+qizi_yanse_2 = Color(0.4, 0.156863, 0.156863, 1)
+qizi_yanse_suanzong = Color(0.215686, 0.0470588, 0.0470588, 1)
+qizi_zi = Color(0.214876, 0.0636309, 0.0636309, 1)

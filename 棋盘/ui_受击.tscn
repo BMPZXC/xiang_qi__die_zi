@@ -1,0 +1,12 @@
+[gd_scene load_steps=2 format=3 uid="uid://bllnlshxfkisb"]
+
+[ext_resource type="Texture2D" uid="uid://cppgw7eoc2mis" path="res://棋盘/美术/框.png" id="1_6rbss"]
+
+[node name="TextureRect" type="TextureRect"]
+modulate = Color(0.317647, 0.462745, 0.490196, 0.85098)
+z_index = -16
+offset_right = 100.0
+offset_bottom = 100.0
+mouse_filter = 2
+texture = ExtResource("1_6rbss")
+expand_mode = 1

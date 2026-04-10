@@ -1,0 +1,33 @@
+[gd_scene load_steps=6 format=3 uid="uid://coutfn0iw1oqj"]
+
+[ext_resource type="Script" uid="uid://bfajdfllwl858" path="res://主页/音乐/音乐.gd" id="1_a2882"]
+[ext_resource type="AudioStream" uid="uid://epo5wm6sc6nw" path="res://主页/音乐/按钮.wav" id="2_4qk8o"]
+[ext_resource type="AudioStream" uid="uid://8smevcwq0o8p" path="res://主页/音乐/按钮_入.wav" id="3_oppqu"]
+[ext_resource type="AudioStream" uid="uid://qe87jd7sfqkb" path="res://主页/音乐/HOYO-MiX - 暖泉的遐仰 Hot Spring Affection [qmms2].mp3" id="4_vcjnc"]
+[ext_resource type="AudioStream" uid="uid://35ypgea0tnp2" path="res://主页/音乐/HOYO-MiX - 海露欢游 Romari Time! [qmms2].mp3" id="5_eumcu"]
+
+[node name="AudioStreamPlayer" type="Node"]
+script = ExtResource("1_a2882")
+
+[node name="按钮" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_4qk8o")
+mix_target = 2
+max_polyphony = 2
+bus = &"音量"
+
+[node name="按钮_入" type="AudioStreamPlayer" parent="按钮"]
+stream = ExtResource("3_oppqu")
+max_polyphony = 5
+bus = &"音量"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_vcjnc")
+volume_db = -28.0
+mix_target = 1
+bus = &"背景音量"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="AudioStreamPlayer"]
+stream = ExtResource("5_eumcu")
+volume_db = -3.0
+mix_target = 1
+bus = &"背景音量"

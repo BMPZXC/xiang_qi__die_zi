@@ -1,0 +1,98 @@
+[gd_scene load_steps=3 format=3 uid="uid://hg3t0cqwqbyy"]
+
+[ext_resource type="Script" uid="uid://ds0vmr0gqbt4y" path="res://棋盘/棋子.gd" id="1_p06c1"]
+
+[sub_resource type="GDScript" id="GDScript_p06c1"]
+script/source = "@tool
+extends Control
+var daxiao
+@onready var control: Qizi = $\"..\"
+var text:String=\"00000\"
+var c2:Color:
+	set(a):
+		c2=a
+		queue_redraw()
+func _ready():
+	position=control.size/2
+	daxiao=control.size
+var ziti=preload(\"res://其他/AaLingQiJu-LuoZiWuHui-2.ttf\")
+var ziti2=preload(\"res://其他/ShanHaiJiangNanLi45W-2.ttf\")
+func _draw():
+	var c=c2
+	var radius = daxiao.x/2*0.8
+	var lines:PackedStringArray = text.split(\"\")
+	#var xisi=1.0/lines.size()
+	#c=c*c
+	#for i in lines:
+		#c=c*c
+	
+	var font:Font 
+	if lines.size()>2:
+		font= ziti2
+	else :
+		font =ziti
+	var jiao=360.0/lines.size()
+	var r=radius
+	var pianyi=0
+	match  lines.size():
+		1:
+			pass
+		2:
+			r=radius/2
+			pianyi=r/2
+		_:
+			r=radius/(1+1/sin(deg_to_rad(jiao/2)))
+			pianyi=radius/(1+sin(deg_to_rad(jiao/2)))
+	var line_size = font.get_char_size(int(text.unicode_at(0)),16)
+	var s=16*r/line_size.x*1.5
+	var s3=font.get_string_size(lines[0],HORIZONTAL_ALIGNMENT_CENTER,-1,s)/2
+	var s4=Vector2(-s3.x,s3.y/2)
+	match lines.size():
+		1:
+			draw_string(font,s4, lines[0],HORIZONTAL_ALIGNMENT_CENTER, -1,s,c)
+		2:
+			draw_string(font, Vector2(r,0)+s4, lines[0],HORIZONTAL_ALIGNMENT_CENTER, -1,s,c)
+			draw_string(font, Vector2(-r,0)+s4, lines[1],HORIZONTAL_ALIGNMENT_CENTER, -1,s,c)
+		_:
+			var t = Transform2D()
+			for line in lines:
+				t=t.rotated(deg_to_rad(jiao))
+				draw_set_transform_matrix(t)
+				draw_string(font, Vector2(0,-pianyi)+s4, line,HORIZONTAL_ALIGNMENT_CENTER, -1,s,c)
+		
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+"
+
+[node name="棋子" type="Control"]
+z_index = 1
+layout_mode = 3
+anchors_preset = 0
+offset_right = 100.0
+offset_bottom = 100.0
+focus_mode = 1
+script = ExtResource("1_p06c1")
+qizi_yanse_1 = Color(0.520366, 0.263605, 0.263605, 1)
+qizi_yanse_2 = Color(0.39817, 0.157188, 0.157188, 1)
+qizi_yanse_suanzong = Color(0.214876, 0.0466733, 0.0466733, 1)
+souji_1 = Color(0.0457132, 0.108319, 0.187722, 1)
+souji_2 = Color(0.873376, 0.735364, 0.735364, 1)
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 50.0
+offset_top = 50.0
+offset_right = 50.0
+offset_bottom = 50.0
+script = SubResource("GDScript_p06c1")
+
+[node name="Button" type="Button" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[connection signal="pressed" from="Button" to="." method="_on_button_pressed"]

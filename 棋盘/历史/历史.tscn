@@ -1,0 +1,273 @@
+[gd_scene load_steps=7 format=3 uid="uid://cxh4b7vo6g47r"]
+
+[sub_resource type="GDScript" id="GDScript_2588t"]
+script/source = "extends Control
+var han=preload(\"res://棋盘/历史/历史_单行.tscn\")
+@onready var v_box_container: VBoxContainer = $Control/ScrollContainer/VBoxContainer
+@onready var animation_player: AnimationPlayer = $Control/Button/AnimationPlayer
+@onready var button_2: Button = $Control/Button2
+
+
+
+var mosi=false
+func _ready() -> void:
+	$\"/root/声音\".按钮音效(self)
+	aaa()
+	
+func aaa():
+	var a=JiluCucun._cusi()
+	var b=a.get_sections()
+	b.reverse()
+	for i in b:
+		if i==\"jisu\":continue
+		var l=a.get_value(i,\"souchang\",\"\")
+		if l :
+			l=true
+		else :
+			l=false
+		if mosi!=l:continue
+		var h=han.instantiate()
+		h.jilu=JiluDuqu.new(i)
+		v_box_container.add_child(h)
+
+func _on_focus_entered() -> void:
+	queue_free()
+
+
+func _on_button_pressed() -> void:
+	for i in v_box_container.get_children():
+		i.queue_free()
+	mosi=!mosi
+	if mosi:
+		animation_player.play(\"a\")
+		button_2.visible=false
+	else :
+		animation_player.play_backwards(\"a\")
+		button_2.visible=true
+	aaa()
+	
+func san():
+	for i in v_box_container.get_children():
+		i.queue_free()
+		
+	var a=JiluCucun._cusi()
+	for i in a.get_sections():
+		if i==\"jisu\":continue
+		var l=a.get_value(i,\"souchang\",\"\")
+		if l :
+			l=true
+		else :
+			l=false
+			
+		if mosi!=l:continue
+		a.erase_section(i)
+	a.save(JiluCucun.lu)
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m46h4"]
+bg_color = Color(0.5088, 0.76448, 0.96, 1)
+border_width_left = 10
+border_width_right = 10
+border_color = Color(0.101961, 0.207843, 0.486275, 1)
+
+[sub_resource type="Animation" id="Animation_2588t"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D2:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0.509804, 0.764706, 0.960784, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_m46h4"]
+resource_name = "a"
+length = 0.3
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Polygon2D2:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0.509804, 0.764706, 0.960784, 1), Color(0.992157, 0.909804, 0.67451, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_uosff"]
+_data = {
+&"RESET": SubResource("Animation_2588t"),
+&"a": SubResource("Animation_m46h4")
+}
+
+[sub_resource type="GDScript" id="GDScript_m46h4"]
+script/source = "extends ColorRect
+@onready var control = $\"..\"
+signal qingcu
+
+func _on_focus_entered() -> void:
+	visible=false
+
+
+func _on_button_pressed() -> void:
+	qingcu.emit()
+	visible=false
+
+
+func _on_button_2_pressed() -> void:
+	visible=true
+"
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_2588t")
+
+[node name="Panel" type="Panel" parent="."]
+self_modulate = Color(1, 1, 1, 0.815686)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 1
+anchor_left = 0.243
+anchor_right = 0.749
+anchor_bottom = 1.0
+offset_left = -0.436005
+offset_right = 9.65198
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_m46h4")
+follow_focus = true
+draw_focus_border = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/ScrollContainer"]
+custom_minimum_size = Vector2(547.525, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Control"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -144.0
+offset_top = -36.0
+offset_right = 144.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "点击空白处【关闭】"
+
+[node name="Button" type="Button" parent="Control"]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 31.0
+offset_right = 125.0
+offset_bottom = 139.0
+grow_horizontal = 0
+
+[node name="Polygon2D2" type="Polygon2D" parent="Control/Button"]
+position = Vector2(93.5, 41)
+scale = Vector2(0.5, 0.5)
+color = Color(0.509804, 0.764706, 0.960784, 1)
+antialiased = true
+polygon = PackedVector2Array(-184, -14, -104, -14, -72, -78, -40, -14, 32, -14, -24, 42, 0, 114, -72, 74, -144, 114, -128, 50)
+uv = PackedVector2Array(-176, 8.00022, -113, -8.99978, -74, -72.9998, -43, -1.99978, 22, 30.0002, -40, 58.0002, -14, 119, -83, 83.0002, -139, 111, -120, 59.0002)
+polygons = [PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Control/Button"]
+libraries = {
+&"": SubResource("AnimationLibrary_uosff")
+}
+
+[node name="Button2" type="Button" parent="Control"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = 128.5
+offset_top = 546.0
+offset_right = 265.5
+offset_bottom = 638.0
+grow_horizontal = 0
+text = "删除所有
+(非收藏)"
+
+[node name="Control2" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+color = Color(1, 1, 1, 0.807843)
+script = SubResource("GDScript_m46h4")
+
+[node name="Button" type="Button" parent="Control2"]
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "确认删除所有"
+
+[node name="Label" type="Label" parent="Control2"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -143.0
+offset_top = -53.0
+offset_right = 145.0
+offset_bottom = -17.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "点击空白处【关闭】"
+
+[connection signal="focus_entered" from="." to="." method="_on_focus_entered"]
+[connection signal="pressed" from="Control/Button" to="." method="_on_button_pressed"]
+[connection signal="pressed" from="Control/Button2" to="Control2" method="_on_button_2_pressed"]
+[connection signal="focus_entered" from="Control2" to="Control2" method="_on_focus_entered"]
+[connection signal="qingcu" from="Control2" to="." method="san"]
+[connection signal="pressed" from="Control2/Button" to="Control2" method="_on_button_pressed"]

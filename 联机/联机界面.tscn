@@ -1,0 +1,429 @@
+[gd_scene load_steps=16 format=3 uid="uid://du7jpgowktlva"]
+
+[ext_resource type="PackedScene" uid="uid://bm0cs288q33w2" path="res://联机/全局/服务器状态.tscn" id="1_s1apu"]
+[ext_resource type="PackedScene" uid="uid://d27c8i83ni1bq" path="res://联机/弹窗.tscn" id="2_c4qs6"]
+[ext_resource type="FontFile" uid="uid://bdj5j4phtm4ac" path="res://其他/ShanHaiJiangNanLi45W-2.ttf" id="3_nsmo5"]
+[ext_resource type="Texture2D" uid="uid://bw310kjcdrd2e" path="res://联机/惊叹号、感叹号.png" id="4_ybiey"]
+
+[sub_resource type="GDScript" id="GDScript_xsw0n"]
+script/source = "extends Control
+var danyuan=preload(\"res://联机/联机单元.tscn\")
+@export var zu: VBoxContainer
+@onready var confirmation_dialog: ConfirmationDialog = $ConfirmationDialog
+
+#var queren=preload(\"res://联机/联机确认.tscn\")
+@onready var fuwuqi:Fuwuqi=$\"/root/服务器\"
+func _ready() -> void:
+
+	for i in range(0,fuwuqi.play_self.plays.size()):
+		var a=fuwuqi.play_self.plays[i]
+		if a:
+			_xiansi(fuwuqi.play_self.plays[i])
+	fuwuqi.play_self.addnew.connect(_xiansi)
+	
+func _xiansi(a):
+	var b=danyuan.instantiate()
+	b.a=a
+	b.c=self
+	zu.add_child(b)
+	
+var 当前:Play
+func qingqiu(b:Play):
+	if confirmation_dialog.visible :
+		b.fasong([TongXingYueDing.请求对决,-1])
+	else :
+		当前=b
+		confirmation_dialog.cusi()
+
+func _on_confirmation_dialog_超时() -> void:
+	当前.fasong([TongXingYueDing.请求对决,-1])
+func _on_confirmation_dialog_confirmed() -> void:
+	当前.fasong([TongXingYueDing.请求对决,1])
+
+var 取消=鼠标.new()
+func _gui_input(event: InputEvent) -> void:
+	if 取消.是点击(event):
+		get_tree().change_scene_to_file(\"res://主页/主页.tscn\")
+"
+
+[sub_resource type="GDScript" id="GDScript_c4qs6"]
+script/source = "extends Button
+
+@export var 信息:Label
+@onready var line_edit: LineEdit = $\"../LineEdit\"
+
+var ip_1:String
+
+@onready var timer: Timer = $Timer
+var 次数:int=0
+func _pressed() -> void:
+	if line_edit.text.is_empty():
+		timer.stop()
+		信息.text=\"\"
+		return
+	if not ip正确(line_edit.text):
+		信息.text=\"格式错误\"
+		return
+	ip_1=line_edit.text
+	
+	timer.start()
+	次数=0
+	持续()
+	
+func 发送():
+	var a:Fuwuqi= $\"/root/服务器\"
+	var peer= a.play_self.peer
+	peer.set_dest_address(ip_1,a.play_self.port)
+	TongXingYueDing.fasong([TongXingYueDing.寻找对手,a.play_self.name_play],peer)
+	
+	次数+=1
+	信息.text=\"发送中...\"+str(次数)+\"次\"
+	
+	
+func 持续():
+	var a:Fuwuqi= $\"/root/服务器\"
+	if a.play_self.plays.any(func (a1:Play):return a1.ip==ip_1):
+		timer.stop()
+		信息.text=\"成功接收\"
+	else :
+		发送()
+
+func ip正确(ip: String):
+	return is_valid_ipv4(ip) or is_valid_ipv6(ip)
+# 检查 IPv4
+func is_valid_ipv4(ip: String) -> bool:
+	# IPv4正则表达式
+	var regex = RegEx.new()
+	regex.compile(\"^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\\\\.){3}(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$\")
+	return regex.search(ip) != null
+
+# 检查 IPv6
+func is_valid_ipv6(ip: String) -> bool:
+	# IPv6正则表达式（简化版，支持缩写格式）
+	var regex = RegEx.new()
+	regex.compile(\"^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$\")
+	return regex.search(ip) != null
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c4qs6"]
+bg_color = Color(0.855132, 0.93662, 1, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_color = Color(0.113725, 0.219608, 0.494118, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+
+[sub_resource type="GDScript" id="GDScript_h1r67"]
+script/source = "extends Control
+var 取消=鼠标.new()
+func _gui_input(event: InputEvent) -> void:
+	if 取消.是点击(event):
+		visible=false
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ybiey"]
+bg_color = Color(0.0159234, 0.0578426, 0.201299, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.113725, 0.219608, 0.494118, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+expand_margin_left = 12.0
+expand_margin_top = 12.0
+expand_margin_right = 12.0
+expand_margin_bottom = 12.0
+shadow_color = Color(0.1127, 0.219602, 0.49, 0.368627)
+shadow_size = 30
+shadow_offset = Vector2(0, 5)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_ybiey"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7rae6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h1r67"]
+bg_color = Color(0.7154, 0.86534, 0.98, 0.627451)
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.779, 0.86165, 0.95, 0.713726)
+border_blend = true
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rhj32"]
+
+[sub_resource type="GDScript" id="GDScript_ybiey"]
+script/source = "extends Button
+@export var 链接:String
+func _pressed() -> void:
+	DisplayServer.clipboard_set(链接)
+"
+
+[sub_resource type="GDScript" id="GDScript_7rae6"]
+script/source = "extends TextureButton
+@onready var 提示: Control = $\"../提示\"
+
+func _pressed() -> void:
+	提示.visible=true
+"
+
+[node name="Control" type="Control" node_paths=PackedStringArray("zu")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_xsw0n")
+zu = NodePath("VBoxContainer/Control/ScrollContainer/PanelContainer/VBoxContainer")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Node" parent="." instance=ExtResource("1_s1apu")]
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -114.0
+offset_top = -36.0
+offset_right = 114.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "点击 [空白] 关闭"
+
+[node name="ConfirmationDialog" parent="." instance=ExtResource("2_c4qs6")]
+title = "玩家请求"
+visible = false
+"文本" = "是否接受对局!"
+"限时" = 5.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -337.0
+offset_right = 334.0
+grow_horizontal = 2
+mouse_filter = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/MarginContainer"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="LineEdit" type="LineEdit" parent="VBoxContainer/MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = " ipv4 或 v6 的 地址  定向发送"
+
+[node name="Button" type="Button" parent="VBoxContainer/MarginContainer/HBoxContainer" node_paths=PackedStringArray("信息")]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "发送"
+script = SubResource("GDScript_c4qs6")
+"信息" = NodePath("Label")
+
+[node name="Label" type="Label" parent="VBoxContainer/MarginContainer/HBoxContainer/Button"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -661.0
+offset_top = -30.0
+offset_right = -10.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("3_nsmo5")
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Timer" type="Timer" parent="VBoxContainer/MarginContainer/HBoxContainer/Button"]
+ignore_time_scale = true
+
+[node name="Control" type="Control" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ScrollContainer" type="ScrollContainer" parent="VBoxContainer/Control"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 3
+follow_focus = true
+draw_focus_border = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+
+[node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/Control/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_c4qs6")
+
+[node name="Label" type="Label" parent="VBoxContainer/Control/ScrollContainer/PanelContainer"]
+self_modulate = Color(1, 1, 1, 0.270588)
+layout_mode = 2
+theme_override_font_sizes/font_size = 64
+text = "局域网联机"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Control/ScrollContainer/PanelContainer"]
+layout_mode = 2
+
+[node name="Label2" type="Label" parent="VBoxContainer/Control"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -325.5
+offset_top = -36.0
+offset_right = 325.5
+grow_horizontal = 2
+grow_vertical = 0
+text = "点击[空白处]关闭"
+horizontal_alignment = 1
+vertical_alignment = 2
+
+[node name="提示" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_h1r67")
+
+[node name="Panel" type="Panel" parent="提示"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -404.0
+offset_top = -138.5
+offset_right = 404.0
+offset_bottom = 138.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ybiey")
+
+[node name="Label" type="Label" parent="提示/Panel"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -96.0
+offset_right = 96.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.929412, 0.694118, 1)
+theme_override_font_sizes/font_size = 56
+text = "远程联机方法"
+
+[node name="Label2" type="Label" parent="提示/Panel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.54902, 0.796078, 0.972549, 1)
+text = "可以试试zerotier,很简单的,
+没有网上教程那么复杂,
+(没弄懂,为什么连不通,但软件广播一下就行了)
+"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Label3" type="Label" parent="提示/Panel"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -36.0
+offset_right = 64.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "点击[空白处]关闭"
+horizontal_alignment = 1
+
+[node name="TextureButton" type="Button" parent="提示/Panel"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/focus = SubResource("StyleBoxEmpty_ybiey")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_7rae6")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_h1r67")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_rhj32")
+script = SubResource("GDScript_ybiey")
+"链接" = "https://www.bilibili.com/video/BV1K8zpBzExi/?spm_id_from=333.1387.list.card_archive.click&vd_source=4c4ad4021ec02fe6921dac27772dd758"
+
+[node name="TextureButton" type="TextureButton" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -86.0
+offset_top = -50.0
+offset_right = -46.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+texture_normal = ExtResource("4_ybiey")
+ignore_texture_size = true
+stretch_mode = 5
+script = SubResource("GDScript_7rae6")
+
+[connection signal="canceled" from="ConfirmationDialog" to="." method="_on_confirmation_dialog_超时"]
+[connection signal="confirmed" from="ConfirmationDialog" to="." method="_on_confirmation_dialog_confirmed"]
+[connection signal="超时" from="ConfirmationDialog" to="." method="_on_confirmation_dialog_超时"]
+[connection signal="timeout" from="VBoxContainer/MarginContainer/HBoxContainer/Button/Timer" to="VBoxContainer/MarginContainer/HBoxContainer/Button" method="持续"]

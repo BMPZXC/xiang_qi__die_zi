@@ -1,0 +1,177 @@
+[gd_scene load_steps=7 format=3 uid="uid://cp7qh17khq5h1"]
+
+[ext_resource type="PackedScene" uid="uid://cx8h5g6w5hiqr" path="res://棋盘/棋盘.tscn" id="1_q1p6k"]
+
+[sub_resource type="GDScript" id="GDScript_q1p6k"]
+script/source = "extends Control
+var jilu:JiluDuqu
+var section
+@onready var qipan: Qipan = $棋盘
+func _ready() -> void:
+	$\"/root/声音\".按钮音效($Button2)
+	#$\"/root/声音\".按钮音效($Control)
+	qipan.kongzi=-1
+	jilu.kaiju(qipan)
+#var huisu=[]
+func _on_button_pressed() -> void:
+	if qipan.锁定:return
+	var a=jilu.xiayibu()
+	if not a:
+		timer.stop()
+		animation_player.pause()
+		return
+	var b=a[1]
+	var c:Qizi= qipan.weizi_qizi.get(b[0])
+	if a[0]==\"一起\":
+		c.yidong(b[1])
+	else :
+		c.fenli(b[1],a[0])
+func is_huihe(_a):
+	return false
+
+
+func _on_button_3_pressed() -> void:
+	if qipan.huisu_1.is_empty():return
+	qipan.悔棋()
+	jilu.key-=1
+	
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+
+@onready var timer: Timer = $Timer
+var 自动:bool=false
+@onready var button_4: Button = $Control/Button4
+func _on_button_4_pressed() -> void:
+	button_4.release_focus()
+	if 自动:
+		自动=false
+		timer.stop()
+		animation_player.pause()
+	else: 
+		自动=true
+		timer.start()
+		if not animation_player.get_assigned_animation():
+			animation_player.play(\"a\")
+		else :
+			animation_player.play()
+
+func _on_timer_timeout() -> void:
+	_on_button_pressed()
+"
+
+[sub_resource type="GDScript" id="GDScript_ylgty"]
+script/source = "extends Button
+@onready var control: Control = $\"..\"
+func _pressed() -> void:
+	get_tree().current_scene.set(\"visible\",true)
+	control.queue_free()
+"
+
+[sub_resource type="Animation" id="Animation_ylgty"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Control/Button4:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_q1p6k"]
+resource_name = "a"
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Control/Button4:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0.2, 0.866667),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1, 1, 1, 0.529412)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_c74ep"]
+_data = {
+&"RESET": SubResource("Animation_ylgty"),
+&"a": SubResource("Animation_q1p6k")
+}
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_q1p6k")
+
+[node name="Timer" type="Timer" parent="."]
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="棋盘" parent="." node_paths=PackedStringArray("取消选中") instance=ExtResource("1_q1p6k")]
+layout_mode = 1
+"取消选中" = NodePath("..")
+
+[node name="Button2" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.111
+anchor_bottom = 1.0
+offset_right = 0.127991
+grow_vertical = 2
+theme_override_font_sizes/font_size = 64
+text = "返
+回"
+script = SubResource("GDScript_ylgty")
+
+[node name="Control" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.817
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -0.184021
+grow_horizontal = 0
+grow_vertical = 2
+metadata/_edit_use_anchors_ = true
+
+[node name="Button3" type="Button" parent="Control"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "上一步"
+
+[node name="Button4" type="Button" parent="Control"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "自动"
+
+[node name="Button" type="Button" parent="Control"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "下一步"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_c74ep")
+}
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]
+[connection signal="pressed" from="Control/Button3" to="." method="_on_button_3_pressed"]
+[connection signal="pressed" from="Control/Button4" to="." method="_on_button_4_pressed"]
+[connection signal="pressed" from="Control/Button" to="." method="_on_button_pressed"]

@@ -1,0 +1,538 @@
+[gd_scene load_steps=12 format=3 uid="uid://cx8h5g6w5hiqr"]
+
+[ext_resource type="Script" uid="uid://cspvd5lgp2sec" path="res://棋盘/棋盘.gd" id="1_a4rr2"]
+[ext_resource type="AudioStream" uid="uid://bu20elw4h1wud" path="res://棋盘/音效/落子1,6.wav" id="2_a4rr2"]
+
+[sub_resource type="GDScript" id="GDScript_a4rr2"]
+script/source = "@tool
+extends Control
+var ziti=preload(\"res://其他/AaLingQiJu-LuoZiWuHui-2.ttf\")
+@onready var 棋盘: Qipan = $\"..\"
+@export var c:Color
+const s=32
+func _draw() -> void:
+	var h= ziti.get_char_size(\"0\".unicode_at(0),s)
+	var ca=棋盘.cangdu
+	
+	var a:Vector2=棋盘.positions.get(Vector2i(0,0))
+	a.y+=h.y/4
+	a.x-=h.x/2
+	var e=Vector2(a.x+ca*8,a.y+ca*9)
+	
+	var b=Vector2(a)
+	for i in 10:
+		var t= str(i)
+		draw_char(ziti,Vector2(a.x-ca/2,b.y),t,s,c)
+		draw_char(ziti,Vector2(e.x+ca/2,b.y),t,s,c)
+		b.y+=ca
+		
+	var d=Vector2(a)
+	for i in 9:
+		var t= str(i)
+		draw_char(ziti,Vector2(d.x,a.y-ca/2),t,s,c)
+		draw_char(ziti,Vector2(d.x,e.y+ca/2),t,s,c)
+		d.x+=ca
+"
+
+[sub_resource type="GDScript" id="GDScript_0hmo2"]
+script/source = "#@tool
+extends Label
+enum a {
+	我方,
+	敌方,
+	结束
+}
+@export var qipan:Qipan
+@export var 状态:a:
+	set(b):
+		状态=b
+		match b:
+			a.我方:
+				text=\"请移动棋子.......\"
+			a.敌方:
+				text=\"等待敌方移动.....\"
+			a.结束:
+				text=\"<<..游戏结束..>>\"
+
+func suaxing() -> void:
+	if qipan.youxi_jiesu:
+		状态=a.结束
+		return
+	if qipan.is_huihe(false):
+		状态=a.我方
+	else :
+		状态=a.敌方
+"
+
+[sub_resource type="GDScript" id="GDScript_1o6g7"]
+script/source = "extends Control
+var h=false
+var l=false
+var h_=false
+var l_=false
+func jiangjun(difang,b):
+	if b:
+		a[difang].text=\"绝杀\"
+	else :
+		a[difang].text=\"将军\"
+	if difang:
+		h=true
+	else :
+		l=true
+@onready var animation_player: AnimationPlayer = $AnimationPlayer
+
+func huihe():
+	if h:
+		if not h_:
+			animation_player.queue(\"hong\")
+			h_=true
+		h=false
+	elif  h_:
+		animation_player.play_backwards(\"hong\",-2)
+		h_=false
+	
+	if l:
+		if not l_:
+			animation_player.queue(\"lan\")
+			l_=true
+		l=false
+	elif  l_:
+		animation_player.play_backwards(\"lan\",-2)
+		l_=false
+		
+	
+@onready var label: Label = $Label
+@onready var label_2: Label = $Label2
+@onready var a={true:label,false:label_2}
+
+func _on_棋盘_绝杀_(difang:bool) -> void:
+	a[difang].text=\"绝杀\"
+"
+
+[sub_resource type="Animation" id="Animation_hjp2k"]
+length = 0.001
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:theme_override_font_sizes/font_size")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label:self_modulate:r")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.87, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label:self_modulate:g")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.887333, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Label:self_modulate:b")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/4/type = "bezier"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Label:self_modulate:a")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/5/type = "bezier"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Label2:self_modulate:r")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(1, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/6/type = "bezier"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Label2:self_modulate:g")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.883, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/7/type = "bezier"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Label2:self_modulate:b")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.87, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/8/type = "bezier"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Label2:self_modulate:a")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/9/type = "bezier"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Label2:theme_override_font_sizes/font_size")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(150, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="Animation" id="Animation_ah57t"]
+resource_name = "hong"
+length = 0.4
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label:theme_override_font_sizes/font_size")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(150, -0.2, 0, 0.2, 0, 250, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label:self_modulate:r")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.87, -0.2, 0, 0.2, 0, 0.87, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label:self_modulate:g")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.887333, -0.2, 0, 0.2, 0, 0.887333, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Label:self_modulate:b")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(1, -0.2, 0, 0.2, 0, 1, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/4/type = "bezier"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Label:self_modulate:a")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0.2, 0, 0.2, 0, 0.270588, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+
+[sub_resource type="Animation" id="Animation_gptmk"]
+resource_name = "lan"
+length = 0.4
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Label2:self_modulate:r")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(1, -0.25, 0, 0.25, 0, 1, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Label2:self_modulate:g")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.883, -0.25, 0, 0.25, 0, 0.883, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Label2:self_modulate:b")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.87, -0.25, 0, 0.25, 0, 0.87, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Label2:self_modulate:a")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0, 0.239216, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+tracks/4/type = "bezier"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Label2:theme_override_font_sizes/font_size")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(150, -0.2, 0, 0.2, 0, 250, -0.2, 0, 0.2, 0),
+"times": PackedFloat32Array(0, 0.4)
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_1o6g7"]
+_data = {
+&"RESET": SubResource("Animation_hjp2k"),
+&"hong": SubResource("Animation_ah57t"),
+&"lan": SubResource("Animation_gptmk")
+}
+
+[sub_resource type="GDScript" id="GDScript_gptmk"]
+script/source = "extends AudioStreamPlayer
+const b=[\"res://棋盘/音效/落子1,6.wav\"
+,\"res://棋盘/音效/落子2.wav\"
+,\"res://棋盘/音效/落子3.wav\"
+,\"res://棋盘/音效/落子4.wav\"
+,\"res://棋盘/音效/落子5.wav\"
+,\"res://棋盘/音效/落子1,6.wav\"
+,\"res://棋盘/音效/落子7.wav\"
+]
+var _b=0
+func a(_x,_y):
+	var c:AudioStreamPlayer=self.duplicate()
+	c.stream=load(b[_b])
+	_b=(_b+1)%b.size()
+	add_child(c)
+	c.play()
+	c.finished.connect(_f.bind(c))
+
+func _f(c:Node):
+	c.queue_free()
+"
+
+[sub_resource type="GDScript" id="GDScript_ah57t"]
+script/source = "extends Control
+var a:Vector2
+var b:Vector2
+@onready var qipan: Qipan = $\"..\"
+@export var co:Color
+func _draw() -> void:
+	if not (a and b): return
+	position=a
+	var juli=a.distance_squared_to(b)
+	var d=Vector2(0,0)
+	var gesu=10
+	var c=qipan.cangdu/gesu
+	
+	var t = Transform2D()
+	t=t.rotated((b-a).angle()- deg_to_rad(45) )
+	draw_set_transform_matrix(t)
+	while true:
+		d=d+Vector2(c,c)
+		draw_line(d,Vector2(d.x,d.y-c),co,1,true)
+		draw_line(d,Vector2(d.x-c,d.y),co,1,true)
+		if Vector2(0,0).distance_squared_to(d)-juli>=-c*c:
+			break
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+func huizi(n=false,m=false):
+	if n is Vector2i:
+		a=qipan.positions.get(n)
+		b=qipan.positions.get(m)
+	else :
+		a=Vector2(0,0)
+		b=a
+	queue_redraw()
+"
+
+[node name="棋盘" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -331.0
+offset_top = -279.5
+offset_right = 331.0
+offset_bottom = 279.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_a4rr2")
+"线条颜色" = Color(0.729587, 0.805544, 0.859799, 1)
+
+[node name="数字" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = SubResource("GDScript_a4rr2")
+c = Color(0.183372, 0.166668, 0.649351, 1)
+
+[node name="Label" type="Label" parent="." node_paths=PackedStringArray("qipan")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -104.0
+offset_top = -18.0
+offset_right = 104.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "请移动棋子......."
+horizontal_alignment = 1
+vertical_alignment = 1
+script = SubResource("GDScript_0hmo2")
+qipan = NodePath("..")
+
+[node name="将军" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+script = SubResource("GDScript_1o6g7")
+
+[node name="Label" type="Label" parent="将军"]
+self_modulate = Color(0.87, 0.887333, 1, 0)
+layout_mode = 0
+offset_left = -253.0
+offset_top = -288.0
+offset_right = 259.0
+offset_bottom = -5.0
+theme_override_font_sizes/font_size = 0
+text = "将军"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="将军"]
+libraries = {
+&"": SubResource("AnimationLibrary_1o6g7")
+}
+
+[node name="Label2" type="Label" parent="将军"]
+self_modulate = Color(1, 0.883, 0.87, 0)
+layout_mode = 0
+offset_left = -253.0
+offset_top = 2.0
+offset_right = 259.0
+offset_bottom = 285.0
+theme_override_font_sizes/font_size = 150
+text = "将军"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AudioStreamPlayer2" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_a4rr2")
+mix_target = 2
+bus = &"音量"
+script = SubResource("GDScript_gptmk")
+
+[node name="上一步" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 0
+mouse_filter = 2
+script = SubResource("GDScript_ah57t")
+co = Color(0.101961, 0.207843, 0.486275, 1)
+
+[node name="我方" type="Control" parent="."]
+self_modulate = Color(0.529412, 0.776471, 0.952941, 1)
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="敌方" type="Control" parent="."]
+self_modulate = Color(0.992157, 0.909804, 0.67451, 1)
+z_index = 10
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ui" type="Control" parent="."]
+z_index = 20
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[connection signal="xiahuihe" from="." to="Label" method="suaxing"]
+[connection signal="youxi_jiesu_" from="." to="Label" method="suaxing"]
+[connection signal="绝杀_" from="." to="将军" method="jiangjun"]

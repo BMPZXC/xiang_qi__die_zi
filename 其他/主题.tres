@@ -1,0 +1,126 @@
+[gd_resource type="Theme" load_steps=16 format=3 uid="uid://cj40u7imma4so"]
+
+[ext_resource type="FontFile" uid="uid://m8q5bly0i48d" path="res://其他/AaLingQiJu-LuoZiWuHui-2.ttf" id="1_enrgd"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wrc8y"]
+bg_color = Color(0.113725, 0.227451, 0.501961, 1)
+border_color = Color(0.113725, 0.227451, 0.501961, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+expand_margin_left = 10.0
+expand_margin_top = 40.0
+expand_margin_right = 10.0
+expand_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0si0s"]
+bg_color = Color(0.509804, 0.764706, 0.960784, 1)
+border_width_bottom = 15
+border_color = Color(0.509804, 0.764706, 0.960784, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2g668"]
+bg_color = Color(0.819067, 0.791982, 0.810039, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tc1bq"]
+bg_color = Color(0.988235, 0.537255, 0.14902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enrgd"]
+bg_color = Color(0.988235, 0.537255, 0.14902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k010h"]
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_aapr1"]
+bg_color = Color(0.812278, 0.404137, 0.0695957, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_avrgc"]
+bg_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fpn02"]
+bg_color = Color(0.992157, 0.909804, 0.67451, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gxa2r"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.105882, 0.207843, 0.494118, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v2evl"]
+content_margin_left = 10.0
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_li41y"]
+bg_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_g2jom"]
+bg_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eebcq"]
+bg_color = Color(0.709804, 0.858824, 0.976471, 1)
+
+[resource]
+default_font = ExtResource("1_enrgd")
+default_font_size = 32
+AcceptDialog/colors/title_color = Color(1, 1, 1, 1)
+AcceptDialog/constants/buttons_min_height = 60
+AcceptDialog/constants/buttons_min_width = 200
+AcceptDialog/styles/embedded_border = SubResource("StyleBoxFlat_wrc8y")
+AcceptDialog/styles/panel = SubResource("StyleBoxFlat_0si0s")
+Button/colors/font_color = Color(0.105882, 0.207843, 0.494118, 1)
+Button/colors/font_hover_color = Color(0.105882, 0.207843, 0.494118, 1)
+Button/styles/disabled = SubResource("StyleBoxFlat_2g668")
+Button/styles/focus = SubResource("StyleBoxFlat_tc1bq")
+Button/styles/hover = SubResource("StyleBoxFlat_enrgd")
+Button/styles/normal = SubResource("StyleBoxFlat_k010h")
+Button/styles/pressed = SubResource("StyleBoxFlat_aapr1")
+HSlider/styles/grabber_area = SubResource("StyleBoxFlat_avrgc")
+HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_fpn02")
+Label/colors/font_color = Color(0.101961, 0.207843, 0.486275, 1)
+LineEdit/colors/caret_color = Color(0.105882, 0.207843, 0.494118, 1)
+LineEdit/colors/font_color = Color(0.105882, 0.207843, 0.494118, 1)
+LineEdit/colors/font_placeholder_color = Color(0.1029, 0.206127, 0.49, 0.517647)
+LineEdit/constants/caret_width = 3
+LineEdit/styles/focus = SubResource("StyleBoxFlat_gxa2r")
+LineEdit/styles/normal = SubResource("StyleBoxFlat_v2evl")
+Panel/styles/panel = SubResource("StyleBoxFlat_li41y")
+ProgressBar/styles/background = SubResource("StyleBoxFlat_g2jom")
+ProgressBar/styles/fill = SubResource("StyleBoxFlat_eebcq")

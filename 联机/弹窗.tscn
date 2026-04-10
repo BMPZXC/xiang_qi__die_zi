@@ -1,0 +1,80 @@
+[gd_scene load_steps=2 format=3 uid="uid://d27c8i83ni1bq"]
+
+[sub_resource type="GDScript" id="GDScript_03mlv"]
+script/source = "@tool
+extends ConfirmationDialog
+@onready var label: Label = $VBoxContainer/Label
+@onready var progress_bar: ProgressBar = $VBoxContainer/ProgressBar
+
+##-2 超时 -1 拒绝 1确认
+signal 综合(a:int)
+
+signal 超时
+@export_multiline var 文本:String:
+	set(a):
+		文本=a
+		if label:label.text=a
+@export_range(3.0, 25.0, 0.01, \"or_greater\") var 限时: float = 5.0
+func _process(delta: float) -> void:
+	progress_bar.value-=progress_bar.max_value*(delta/限时)
+	if progress_bar.value==0.0:
+		visible=false
+		set_process(false)
+		超时.emit()
+		
+func _ready() -> void:
+	label.text=文本
+	if not Engine.is_editor_hint():
+		progress_bar.value=0
+	set_process(false)
+func cusi(标题:String=\"\",文本_:String=\"\"):
+	if not 标题.is_empty():title=标题
+	if not 文本_.is_empty():文本=文本_
+	progress_bar.value=progress_bar.max_value
+	visible=true
+	set_process(true)
+
+
+func _on_canceled() -> void:
+	综合.emit(-1)
+func _on_confirmed() -> void:
+	综合.emit(1)
+func _on_超时() -> void:
+	综合.emit(-2)
+func _on_综合(_a: int) -> void:
+	set_process(false)
+"
+
+[node name="ConfirmationDialog" type="ConfirmationDialog"]
+auto_translate_mode = 1
+title = "对方请求"
+initial_position = 2
+size = Vector2i(741, 262)
+visible = true
+unresizable = true
+ok_button_text = "确认"
+cancel_button_text = "取消"
+script = SubResource("GDScript_03mlv")
+"限时" = 0.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+offset_right = 741.0
+offset_bottom = 177.0
+
+[node name="Label" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 6
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 11.815)
+layout_mode = 2
+step = 0.001
+value = 66.62
+show_percentage = false
+
+[connection signal="canceled" from="." to="." method="_on_canceled"]
+[connection signal="confirmed" from="." to="." method="_on_confirmed"]
+[connection signal="综合" from="." to="." method="_on_综合"]
+[connection signal="超时" from="." to="." method="_on_超时"]

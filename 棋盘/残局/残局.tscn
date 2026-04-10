@@ -1,0 +1,148 @@
+[gd_scene load_steps=8 format=3 uid="uid://c2b35vney4y08"]
+
+[ext_resource type="Script" uid="uid://b8tmtofp7ltba" path="res://棋盘/残局/button.gd" id="1_7ope0"]
+[ext_resource type="PackedScene" uid="uid://cx8h5g6w5hiqr" path="res://棋盘/棋盘.tscn" id="2_iy8hw"]
+
+[sub_resource type="GDScript" id="GDScript_al6oi"]
+script/source = "extends Control
+func _ready() -> void:
+	$\"/root/声音\".按钮音效($VBoxContainer)
+"
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_iy8hw"]
+bg_color = Color(0.513726, 0.756863, 0.952941, 1)
+border_width_right = 8
+border_color = Color(0.113725, 0.219608, 0.494118, 1)
+
+[sub_resource type="GDScript" id="GDScript_iy8hw"]
+script/source = "extends ScrollContainer
+@onready var v_box_container: VBoxContainer = $MarginContainer/VBoxContainer
+@onready var button: Button = $MarginContainer/VBoxContainer/Button
+
+@onready var 棋盘: Qipan = $\"../棋盘\"
+
+func suaxing():
+	for i:String in Kaiju.get_sections():
+		if i.begins_with(\"jilu-\"):continue
+		var a: Button=button.duplicate()
+		a.a.connect(sencen)
+		a.text=i
+		a.visible=true
+		v_box_container.add_child(a)
+func sencen(a):
+	#棋盘.cusi()
+	#await get_tree().create_timer(1).timeout
+	Kaiju.duqu(棋盘,a)
+
+
+func _on_control_ready() -> void:
+	棋盘.kongzi=-1
+	suaxing()
+"
+
+[sub_resource type="GDScript" id="GDScript_baedh"]
+script/source = "extends Button
+func _pressed() -> void:
+	get_tree().change_scene_to_file(\"res://主页/主页.tscn\")
+"
+
+[sub_resource type="GDScript" id="GDScript_8om3d"]
+script/source = "extends Button
+func _pressed() -> void:
+	get_tree().change_scene_to_file(\"res://棋盘/残局/自定义开局.tscn\")
+"
+
+[node name="Control" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_al6oi")
+
+[node name="Panel" type="Panel" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+mouse_filter = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_right = 0.241
+anchor_bottom = 1.0
+offset_right = 0.367981
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_iy8hw")
+follow_focus = true
+draw_focus_border = true
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+script = SubResource("GDScript_iy8hw")
+
+[node name="MarginContainer" type="MarginContainer" parent="ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 17
+theme_override_constants/margin_right = 7
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScrollContainer/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Button" type="Button" parent="ScrollContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+mouse_filter = 1
+text = "按钮示例"
+script = ExtResource("1_7ope0")
+
+[node name="棋盘" parent="." node_paths=PackedStringArray("取消选中") instance=ExtResource("2_iy8hw")]
+layout_mode = 1
+offset_left = -224.0
+offset_top = -289.0
+offset_right = 370.0
+offset_bottom = 288.0
+"取消选中" = NodePath("..")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.856
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -0.112061
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Button3" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "返回"
+script = SubResource("GDScript_baedh")
+
+[node name="Button2" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "开始"
+
+[node name="Button4" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "双人"
+
+[node name="Button" type="Button" parent="VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+text = "编辑"
+script = SubResource("GDScript_8om3d")
+
+[connection signal="ready" from="." to="ScrollContainer" method="_on_control_ready"]

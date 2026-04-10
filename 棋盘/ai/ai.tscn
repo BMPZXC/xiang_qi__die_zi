@@ -1,0 +1,193 @@
+[gd_scene load_steps=7 format=3 uid="uid://d1vw4hp0b1jeu"]
+
+[ext_resource type="PackedScene" uid="uid://cx8h5g6w5hiqr" path="res://棋盘/棋盘.tscn" id="1_lm8ff"]
+[ext_resource type="FontFile" uid="uid://bdj5j4phtm4ac" path="res://其他/ShanHaiJiangNanLi45W-2.ttf" id="2_5ipng"]
+
+[sub_resource type="GDScript" id="GDScript_lm8ff"]
+script/source = "extends Control
+@onready var 棋盘: Qipan = $棋盘
+
+func _ready() -> void:
+	Kaiju.duqu(棋盘)
+"
+
+[sub_resource type="Theme" id="Theme_tjkw8"]
+default_font = ExtResource("2_5ipng")
+default_font_size = 16
+Label/colors/font_color = Color(0.29634, 0.159816, 0.0741125, 1)
+
+[sub_resource type="Theme" id="Theme_lm8ff"]
+default_font_size = 24
+
+[sub_resource type="GDScript" id="GDScript_5ipng"]
+script/source = "extends Button
+@onready var 棋盘: Qipan = $\"../../棋盘\"
+
+var 在计算=false
+var 数据:Dictionary[Vector2i,棋子_数据]={}
+#signal 计算完成
+func _pressed() -> void:
+	if 在计算:return
+	在计算=true
+
+	#WorkerThreadPool
+	计算_价值()
+	#await 计算完成
+	显示_价值()
+	在计算=false
+	
+	
+
+class 棋子_数据 extends RefCounted:
+	var 步数:Dictionary[Vector2i,int]={} ##位置->步数
+	
+	var 价值_吃将:float=0   ##将军价值为1
+	var 价值:float=0  ##最终价值
+	var 危险值:float=0
+
+func 计算_价值():
+	var a:Dictionary[Vector2i,棋子_数据]={}
+	#步数计算
+	var a1=棋盘.敌方.get_children()
+	a1.append_array(棋盘.我方.get_children())
+	for q:Qizi in a1:
+		var b=棋子_数据.new()
+		var b2=棋子刷新配置_仅移动(q,Vector2i.ZERO)
+		
+		if not q.fanwei_移动.is_empty():
+			var 当前步数的位置集=[]
+			当前步数的位置集.append_array(步数(b,q.data))
+			 
+			for s in range(2,6):
+				var b4=当前步数的位置集.filter(func (w):return not b.步数.has(w) or b.步数.get(w)==s-1)
+				if b4.is_empty():break
+				var b3:Array=[]
+				for w in b4:
+					b2.棋子.位置=w
+					b3.append_array(步数(b,棋盘.leixing_(b2),s))
+				当前步数的位置集=b3
+			
+		a.set(q.weizi,b)
+	#
+	var 价值_吃将=func (敌方:bool):
+		var 将=棋盘.tu_gongji_将[敌方].weizi
+		var 价值目标:Dictionary[Vector2i,棋子_数据]={}
+		for q:Qizi in 棋盘.敌我[!敌方].get_children():
+			var b= a[q.weizi]
+			if b.步数.has(将):
+				b.价值_吃将=1.0/b.步数.get(将)
+				b.价值+=b.价值_吃将
+				价值目标.set(q.weizi,b)
+				
+		for q:Qizi in 棋盘.敌我[敌方].get_children():
+			var b= a[q.weizi]
+			for m:Vector2i in 价值目标.keys():
+				if not b.步数.has(m):continue
+				var h=价值目标[m].价值_吃将/b.步数[m]
+				b.价值+=h
+				价值目标[m].危险值+=h
+			
+	价值_吃将.call(true)
+	价值_吃将.call(false)
+	
+	数据=a
+	#计算完成.emit()
+
+func 棋子刷新配置_仅移动(a:Qizi,w:Vector2i)->Qipan.配置:
+	var b=棋盘.配置.qizi_(a)
+	b.更新=false
+	b.功能=棋盘.刷新.移动
+	b.棋子.位置=w
+	return b
+	
+func 步数(b:棋子_数据,a:Dictionary,当前步数:int=1)->Array:
+	var q=[]
+	var d=(a.get(棋盘.刷新.移动) as Dictionary).keys()
+	#assert(d)
+	for w:Vector2i in d:
+		if b.步数.has(w):continue
+		b.步数.set(w,当前步数)
+		q.append(b)
+	return d
+	
+	
+@onready var ui_2: Control = $\"../../棋盘/ui2\"
+
+func 显示_价值():
+	for i in ui_2.get_children():i.queue_free()
+	var a=Label.new()
+	for s in 数据.keys():
+		var b=数据[s]
+		var b2:Label=a.duplicate()
+		b2.text=str(floor(b.价值*100)/100)+\" \"+str(floor(b.危险值*100)/100)
+		b2.position=棋盘.positions.get(s)+Vector2.DOWN*棋盘.cangdu*0.4
+		ui_2.add_child(b2)
+		
+		
+		
+		
+		
+"
+
+[node name="Ai" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 1
+script = SubResource("GDScript_lm8ff")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="棋盘" parent="." node_paths=PackedStringArray("取消选中") instance=ExtResource("1_lm8ff")]
+layout_mode = 1
+"取消选中" = NodePath("..")
+kongzi = 1
+
+[node name="ui2" type="Control" parent="棋盘"]
+z_index = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_tjkw8")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -128.0
+offset_top = -259.0
+offset_right = -20.0
+offset_bottom = 249.0
+grow_horizontal = 0
+grow_vertical = 2
+theme = SubResource("Theme_lm8ff")
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="Button" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+text = "清除"
+
+[node name="Button2" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 45)
+layout_mode = 2
+text = "价值显示"
+script = SubResource("GDScript_5ipng")
