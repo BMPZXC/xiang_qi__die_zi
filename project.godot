@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="象棋.叠子"
-config/version="0.61"
+config/version="0.62"
 run/main_scene="uid://c8rob1ulc5v68"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="uid://v460fyiucrox"

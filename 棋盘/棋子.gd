@@ -125,7 +125,7 @@ func _on_button_pressed() -> void:
 		mosi=0
 		queue_redraw()
 		xuanzong.emit(self)
-	elif 种类()>1:
+	elif leixing.length()>1:
 		mosi=(mosi+1)%2
 		qiehuan.emit()
 #动画存在问题

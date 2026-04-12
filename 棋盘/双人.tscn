@@ -172,7 +172,7 @@ script/source = "extends Button
 func _pressed() -> void:
 	var a:Qipan=%棋盘
 	a.提示约束=!a.提示约束
-	text=\"禁用提示\" if a.提示约束 else \"开启提示\"
+	text=\"禁用提示约束\" if a.提示约束 else \"开启提示约束\"
 "
 
 [sub_resource type="GDScript" id="GDScript_dbete"]
@@ -609,7 +609,7 @@ script = SubResource("GDScript_5idtc")
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
-text = "禁用提示"
+text = "禁用提示约束"
 script = SubResource("GDScript_77i28")
 
 [node name="Label" type="Label" parent="菜单/Control/VBoxContainer2/Button5"]

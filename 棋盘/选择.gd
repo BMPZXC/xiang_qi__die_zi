@@ -32,7 +32,7 @@ func _初始_受击(y:bool,qipan:Qipan,qizi:Qizi):
 	else qipan.tu_gongji.get(qizi.difang).has(weizi)
 	
 static  func 生成_所有(qizi:Qizi,y:Dictionary={"分离":true,"一起":true})->Array[选择] :
-	if qizi.种类()==1:y={"一起":true}
+	if qizi.leixing.length()==1:y={"一起":true}
 	var a=qizi.fanwei_移动.keys()
 	var c:Array[选择]=[]
 	c.resize(a.size())
